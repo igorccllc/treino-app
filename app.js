@@ -10,7 +10,8 @@ const workoutPlan = self.REP_WORKOUT_PLAN;
 const trainingPlans = [
   { id: "treino-a", code: "Treino A", letter: "A", label: "Peito + Tríceps", groups: ["peito", "triceps"] },
   { id: "treino-b", code: "Treino B", letter: "B", label: "Costas + Ombros + Bíceps", groups: ["costas", "ombros", "biceps"] },
-  { id: "treino-c", code: "Treino C", letter: "C", label: "Inferiores", groups: ["pernas"] }
+  { id: "treino-c", code: "Treino C", letter: "C", label: "Inferiores", groups: ["pernas"] },
+  { id: "treino-casa", code: "Treino Casa", letter: "⌂", label: "Sem aparelhos • corpo inteiro", groups: ["casa"] }
 ];
 
 const selectionKey = "rep-workout-selections-v2";

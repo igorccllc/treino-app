@@ -100,6 +100,33 @@ self.REP_WORKOUT_PLAN = [
   ]}
 ];
 
+/*
+ * Treino em casa: só peso do corpo (no máximo uma cadeira ou o chão).
+ * Exercícios que já existem no catálogo entram pelo mesmo id, então o
+ * histórico de uma flexão feita em casa ou na academia é um só.
+ */
+(function () {
+  const byId = id => self.REP_WORKOUT_PLAN.flatMap(group => group.exercises).find(exercise => exercise.id === id);
+  const reuse = (id, overrides) => Object.assign({}, byId(id), overrides);
+  self.REP_WORKOUT_PLAN.push({ id: "casa", label: "Em casa", icon: "⌂", code: "Treino Casa", exercises: [
+    { id: "agachamento-livre-corpo", name: "Agachamento sem peso", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 4, visualId: "agachamento", tips: ["Pés na largura dos ombros, braços estendidos à frente para equilibrar.", "Leve o quadril para trás e desça até as coxas ficarem paralelas ao chão.", "Suba empurrando o chão com o pé inteiro, sem deixar os joelhos caírem para dentro."] },
+    reuse("flexao", { optional: false }),
+    { id: "afundo-livre", name: "Afundo sem peso", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 3, visualId: "afundo", tips: ["Dê um passo largo à frente com as mãos na cintura.", "Desça até o joelho de trás quase encostar no chão.", "Volte empurrando com a perna da frente e troque de lado."] },
+    { id: "ponte-gluteo", name: "Ponte de glúteo no chão", detail: "Glúteos • Posteriores", target: "hamstrings", targetLabel: "glúteos", sets: 3, noVisual: true, tips: ["Deite de barriga para cima, joelhos dobrados e pés apoiados no chão.", "Eleve o quadril até alinhar joelhos, quadril e ombros.", "Segure um segundo contraindo os glúteos e desça devagar."] },
+    { id: "flexao-pike", name: "Flexão pike (ombros)", detail: "Deltoides • Tríceps", target: "shoulders", targetLabel: "ombros", sets: 3, noVisual: true, tips: ["Faça um V invertido: mãos e pés no chão, quadril lá em cima.", "Dobre os cotovelos levando o topo da cabeça em direção ao chão.", "Empurre de volta mantendo o quadril alto."] },
+    { id: "triceps-cadeira", name: "Tríceps no banco ou cadeira", detail: "Tríceps", target: "triceps", targetLabel: "tríceps", sets: 3, noVisual: true, tips: ["Apoie as mãos na beirada de uma cadeira firme, de costas para ela.", "Desça dobrando os cotovelos para trás até uns 90°.", "Estenda os braços sem encolher os ombros. Pernas dobradas deixam mais fácil."] },
+    { id: "superman", name: "Superman", detail: "Lombar • Costas • Glúteos", target: "back", targetLabel: "lombar e costas", sets: 3, noVisual: true, tips: ["Deite de bruços com os braços estendidos à frente.", "Eleve braços, peito e pernas do chão ao mesmo tempo.", "Segure dois segundos no alto e desça com controle."] },
+    reuse("prancha", { optional: false }),
+    { id: "flexao-diamante", name: "Flexão fechada (diamante)", detail: "Tríceps • Peitoral", target: "triceps", targetLabel: "tríceps", sets: 3, optional: true, visualId: "flexao", tips: ["Junte as mãos embaixo do peito formando um losango com os dedos.", "Desça mantendo os cotovelos perto do corpo.", "Empurre o chão com o corpo alinhado. Joelhos no chão deixam mais fácil."] },
+    { id: "agachamento-bulgaro", name: "Agachamento búlgaro na cadeira", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 3, optional: true, visualId: "afundo", tips: ["Apoie o peito do pé de trás no assento de uma cadeira.", "Desça com o tronco firme até a coxa da frente ficar paralela ao chão.", "Suba com a perna da frente e troque de lado."] },
+    { id: "panturrilha-degrau", name: "Panturrilha no degrau", detail: "Panturrilhas", target: "calves", targetLabel: "panturrilhas", sets: 4, optional: true, noVisual: true, tips: ["Fique com a ponta dos pés na beirada de um degrau, segurando na parede.", "Suba o calcanhar o máximo possível.", "Desça devagar até abaixo da linha do degrau."] },
+    { id: "prancha-lateral", name: "Prancha lateral", detail: "Oblíquos • Core", target: "core", targetLabel: "oblíquos", sets: 3, optional: true, noVisual: true, tips: ["Apoie o antebraço no chão embaixo do ombro, pernas estendidas.", "Eleve o quadril até o corpo formar uma linha reta.", "Segure o tempo combinado e troque de lado."] },
+    reuse("bicicleta"),
+    { id: "mountain-climber", name: "Escalador (mountain climber)", detail: "Core • Cardio", target: "core", targetLabel: "core", sets: 3, optional: true, noVisual: true, tips: ["Comece na posição de flexão, braços estendidos.", "Traga um joelho em direção ao peito e troque rápido de perna.", "Mantenha o quadril baixo e o abdômen firme o tempo todo."] },
+    { id: "polichinelo", name: "Polichinelo", detail: "Cardio • Aquecimento", target: "calves", targetLabel: "corpo inteiro", sets: 3, optional: true, noVisual: true, tips: ["Comece em pé com os braços ao lado do corpo.", "Salte abrindo as pernas e levando os braços acima da cabeça.", "Salte de volta à posição inicial em ritmo constante."] }
+  ]});
+})();
+
 // Derivado do catálogo: consumido pelo service worker para montar a lista
 // de assets e pelo app para busca por id.
 self.REP_EXERCISE_IDS = [...new Set(self.REP_WORKOUT_PLAN.flatMap(group => group.exercises.filter(exercise => !exercise.noVisual).map(exercise => exercise.visualId || exercise.id)))];
