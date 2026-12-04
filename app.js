@@ -24,6 +24,37 @@ function dateKey(date) {
 
 let todayKey = dateKey(new Date());
 let state = RepDB.sessionExercises(todayKey);
+
+/*
+ * Quantas séries cada exercício tem hoje, quando o usuário mudou o padrão
+ * com "+ adicionar" ou "− remover". Fica numa chave à parte porque o banco
+ * só guarda as séries em si: sem isto não haveria como ficar abaixo do
+ * número sugerido no catálogo. Vale só para o dia.
+ */
+const setCountsKey = "rep-set-counts-v1";
+function loadSetCounts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(setCountsKey) || "null");
+    return saved && saved.date === todayKey && saved.counts && typeof saved.counts === "object" ? saved.counts : {};
+  } catch (error) {
+    return {};
+  }
+}
+let setCounts = loadSetCounts();
+function saveSetCounts() {
+  localStorage.setItem(setCountsKey, JSON.stringify({ date: todayKey, counts: setCounts }));
+}
+function setTotal(exercise) {
+  const custom = setCounts[exercise.id];
+  return Number.isInteger(custom) && custom > 0 ? custom : Math.max(exercise.sets, state[exercise.id]?.length || 0);
+}
+
+/* Aceita 12,5 ou 12.5; descarta letras e um segundo separador. */
+function cleanWeight(value) {
+  const clean = value.replace(/[^\d.,]/g, "");
+  const match = clean.match(/^(\d*)([.,]?)(\d*)/);
+  return match[1] + match[2] + match[3].replace(/[.,]/g, "");
+}
 let exerciseSelections = JSON.parse(localStorage.getItem(selectionKey) || "{}") || {};
 const legacySelections = JSON.parse(localStorage.getItem(legacySelectionKey) || "{}") || {};
 const legacyActiveMuscle = localStorage.getItem("rep-active-muscle");
@@ -127,7 +158,7 @@ function renderWorkout() {
   subtitleEl.textContent = workout.label;
   kickerEl.textContent = "FICHA SELECIONADA";
   countEl.textContent = `${selectedExercises.length} ${selectedExercises.length === 1 ? "exercício" : "exercícios"}`;
-  const totalSets = selectedExercises.reduce((sum, exercise) => sum + Math.max(exercise.sets, state[exercise.id]?.length || 0), 0);
+  const totalSets = selectedExercises.reduce((sum, exercise) => sum + setTotal(exercise), 0);
   setCountEl.textContent = `${totalSets} séries`;
   if (!selectedExercises.length) {
     listEl.innerHTML = `<div class="empty-workout"><span aria-hidden="true">＋</span><h3>Nenhum exercício selecionado</h3><p>Escolha o que você quer treinar hoje.</p><button class="primary-button" type="button" data-open-picker>Escolher exercícios</button></div>`;
@@ -135,12 +166,12 @@ function renderWorkout() {
     return;
   }
   listEl.innerHTML = selectedExercises.map((exercise, exerciseIndex) => {
-    const currentSets = Math.max(exercise.sets, state[exercise.id]?.length || 0);
+    const currentSets = setTotal(exercise);
     const rows = Array.from({ length: currentSets }, (_, index) => {
       const set = getSet(exercise.id, index);
       return `<div class="set-row" data-set="${index}">
         <span class="set-index">${index + 1}</span>
-        <label class="input-wrap"><input inputmode="decimal" type="number" min="0" step="0.5" value="${escapeHtml(set.weight)}" aria-label="Peso da série ${index + 1}" data-field="weight"><span>kg</span></label>
+        <label class="input-wrap"><input inputmode="decimal" type="text" autocomplete="off" value="${escapeHtml(set.weight)}" aria-label="Peso da série ${index + 1}" data-field="weight"><span>kg</span></label>
         <label class="input-wrap"><input inputmode="numeric" type="number" min="0" step="1" value="${escapeHtml(set.reps)}" aria-label="Repetições da série ${index + 1}" data-field="reps"><span>reps</span></label>
         <button class="check-set ${set.done ? "done" : ""}" type="button" aria-label="${set.done ? "Desmarcar" : "Concluir"} série ${index + 1}" aria-pressed="${set.done}"></button>
       </div>`;
@@ -164,7 +195,10 @@ function renderWorkout() {
         <div class="set-list">${rows}</div>
         <div class="exercise-actions">
           <button class="motion-button" type="button" data-motion="${exercise.id}"><span aria-hidden="true">▶</span> Ver movimento</button>
-          <button class="add-set" type="button">+ adicionar série</button>
+          <div class="set-buttons">
+            <button class="remove-set" type="button" ${currentSets <= 1 ? "disabled" : ""} aria-label="Remover a última série de ${exercise.name}">− remover</button>
+            <button class="add-set" type="button">+ adicionar série</button>
+          </div>
         </div>
       </div>
     </article>`;
@@ -175,7 +209,7 @@ function renderWorkout() {
 function updateProgress() {
   const currentWorkout = trainingPlans.find(workout => workout.id === activeWorkout) || trainingPlans[0];
   const currentExercises = getSelectedExercises(currentWorkout);
-  const total = currentExercises.reduce((sum, exercise) => sum + Math.max(exercise.sets, state[exercise.id]?.length || 0), 0);
+  const total = currentExercises.reduce((sum, exercise) => sum + setTotal(exercise), 0);
   const done = currentExercises.reduce((sum, exercise) => sum + (state[exercise.id] || []).filter(set => set?.done).length, 0);
   const percent = total ? Math.round((done / total) * 100) : 0;
   progressEl.style.setProperty("--progress", `${percent * 3.6}deg`);
@@ -210,6 +244,7 @@ function refreshDay() {
   flushState();
   todayKey = currentKey;
   state = RepDB.sessionExercises(todayKey);
+  setCounts = loadSetCounts();
   renderDateChip();
   renderWorkout();
   showToast("Novo dia — sessão zerada");
@@ -287,11 +322,31 @@ listEl.addEventListener("click", event => {
     if (state[card.dataset.exercise][index].done) showToast("Série concluída — boa!");
     return;
   }
+  if (event.target.closest(".remove-set")) {
+    const exercise = findExercise(card.dataset.exercise);
+    const total = setTotal(exercise);
+    if (total <= 1) return;
+    const last = state[exercise.id]?.[total - 1];
+    if (last && (last.done || String(last.weight).trim() || String(last.reps).trim())
+      && !confirm(`Remover a série ${total}? O que foi anotado nela será apagado.`)) return;
+    if (state[exercise.id]) state[exercise.id].splice(total - 1);
+    setCounts[exercise.id] = total - 1;
+    saveSetCounts();
+    saveState(true);
+    renderWorkout();
+    const updatedCard = document.querySelector(`[data-exercise="${exercise.id}"]`);
+    updatedCard.classList.add("open");
+    updatedCard.querySelector('.expand-button').setAttribute('aria-expanded', 'true');
+    showToast("Série removida");
+    return;
+  }
   if (event.target.closest(".add-set")) {
     const exercise = findExercise(card.dataset.exercise);
+    const total = setTotal(exercise) + 1;
     state[exercise.id] ||= [];
-    while (state[exercise.id].length < exercise.sets) state[exercise.id].push(RepDB.emptySet());
-    state[exercise.id].push(RepDB.emptySet());
+    while (state[exercise.id].length < total) state[exercise.id].push(RepDB.emptySet());
+    setCounts[exercise.id] = total;
+    saveSetCounts();
     saveState(true);
     renderWorkout();
     const updatedCard = document.querySelector(`[data-exercise="${exercise.id}"]`);
@@ -309,6 +364,10 @@ listEl.addEventListener("input", event => {
   const index = Number(input.closest(".set-row").dataset.set);
   state[card.dataset.exercise] ||= [];
   state[card.dataset.exercise][index] ||= RepDB.emptySet();
+  if (input.dataset.field === "weight") {
+    const cleaned = cleanWeight(input.value);
+    if (cleaned !== input.value) input.value = cleaned;
+  }
   state[card.dataset.exercise][index][input.dataset.field] = input.value;
   saveState();
 });
@@ -446,6 +505,8 @@ document.querySelector("#resetDay").addEventListener("click", () => {
   clearTimeout(persistTimer);
   RepDB.clearSession(todayKey);
   state = RepDB.sessionExercises(todayKey);
+  setCounts = {};
+  saveSetCounts();
   renderWorkout();
   showToast("Sessão de hoje limpa");
 });
