@@ -273,7 +273,7 @@ function openExercisePicker() {
         ${group.exercises.map(exercise => `
           <label class="picker-card">
             <input type="checkbox" value="${exercise.id}" ${selected.has(exercise.id) ? "checked" : ""}>
-            ${exercise.noVisual ? `<div class="picker-noimg" aria-hidden="true">▶</div>` : `<img src="./exercises/${exercise.visualId || exercise.id}-0.jpg" alt="">`}
+            ${exercise.noVisual ? (RepFigures.has(exercise.id) ? `<div class="picker-noimg picker-figure">${RepFigures.staticSvg(exercise.id, "", 1)}</div>` : `<div class="picker-noimg" aria-hidden="true">▶</div>`) : `<img src="./exercises/${exercise.visualId || exercise.id}-0.jpg" alt="">`}
             <span><strong>${exercise.name}</strong><small>${exercise.detail}</small></span>
             <i aria-hidden="true">✓</i>
           </label>`).join("")}
@@ -381,7 +381,7 @@ function openMotion(exerciseId) {
   document.querySelector("#motionTitle").textContent = exercise.name;
   document.querySelector("#motionStage").innerHTML = `
     <div class="exercise-animation" id="exerciseAnimation">
-      ${exercise.noVisual ? `<p class="visual-note">Ainda não temos uma foto fiel deste exercício. Siga os passos abaixo e o músculo destacado.</p>` : `<div class="frame-stack" role="img" aria-label="Animação demonstrando a posição inicial e final de ${exercise.name}">
+      ${exercise.noVisual && RepFigures.has(exercise.id) ? `<div class="frame-stack figure-stage" role="img" aria-label="Ilustração animada de ${exercise.name}">${RepFigures.staticSvg(exercise.id)}<span class="motion-badge"><b></b> MOVIMENTO${RepFigures.view(exercise.id) === "frente" ? " · VISTA DE FRENTE" : ""}</span></div><p class="visual-note">Ilustração do movimento. Em verde, a parte do corpo que mais trabalha.</p>` : exercise.noVisual ? `<p class="visual-note">Ainda não temos uma foto fiel deste exercício. Siga os passos abaixo e o músculo destacado.</p>` : `<div class="frame-stack" role="img" aria-label="Animação demonstrando a posição inicial e final de ${exercise.name}">
         <img class="exercise-frame frame-start" src="./exercises/${mediaId}-0.jpg" alt="Posição inicial de ${exercise.name}">
         <img class="exercise-frame frame-end" src="./exercises/${mediaId}-1.jpg" alt="Posição final de ${exercise.name}">
         <span class="motion-badge"><b></b> MOVIMENTO</span>
@@ -393,9 +393,11 @@ function openMotion(exerciseId) {
         </div>
         <div><span>FOCO PRINCIPAL</span><strong>${exercise.targetLabel}</strong><small>${exercise.detail}</small></div>
       </div>
-      ${exercise.noVisual ? "" : `<button class="animation-toggle" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span> Pausar animação</button>`}
+      ${exercise.noVisual && !RepFigures.has(exercise.id) ? "" : `<button class="animation-toggle" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span> Pausar animação</button>`}
     </div>`;
   document.querySelector("#motionSteps").innerHTML = exercise.tips.map(tip => `<li>${tip}</li>`).join("");
+  const figureStage = document.querySelector("#motionStage .figure-stage");
+  if (figureStage) RepFigures.animate(figureStage, exercise.id);
   document.querySelector("#motionDialog").showModal();
 }
 

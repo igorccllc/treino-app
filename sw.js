@@ -4,12 +4,12 @@
  */
 importScripts("./exercises.js");
 
-const CACHE = "rep-treino-v15";
+const CACHE = "rep-treino-v16";
 
 /* O shell precisa estar no cache para o app abrir offline. */
 const SHELL = [
   "./", "./index.html", "./styles.css",
-  "./exercises.js", "./storage.js", "./app.js",
+  "./exercises.js", "./figures.js", "./storage.js", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./body-map.png"
 ];
 
