@@ -16,6 +16,7 @@
  *   sets        número de séries sugerido
  *   optional    fora da seleção padrão do grupo
  *   visualId    exercício existente usado como referência visual equivalente
+ *   noVisual    sem foto fiel disponível: mostra só o mapa muscular e os passos
  *   tips        passos exibidos no "Ver movimento"
  */
 self.REP_WORKOUT_PLAN = [
@@ -39,7 +40,10 @@ self.REP_WORKOUT_PLAN = [
     { id: "remada-t", name: "Remada T", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, tips: ["Mantenha o tronco estável.", "Puxe a carga em direção ao peito.", "Aproxime as escápulas sem encolher os ombros."] },
     { id: "hiperextensao", name: "Hiperextensão lombar", detail: "Lombar • Glúteos", target: "back", targetLabel: "lombar", sets: 3, optional: true, tips: ["Apoie o quadril no banco.", "Desça mantendo a coluna neutra.", "Suba até alinhar o tronco, sem hiperestender."] },
     { id: "puxada-neutra", name: "Puxada com pegada neutra", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 3, optional: true, visualId: "puxada", tips: ["Segure o triângulo ou as manoplas com as palmas voltadas entre si.", "Puxe em direção à parte alta do peito.", "Estenda os braços controlando a subida dos ombros."] },
-    { id: "remada-maquina", name: "Remada na máquina", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, visualId: "remada", tips: ["Ajuste o apoio para manter o peito estável.", "Puxe as manoplas aproximando as escápulas.", "Retorne sem arredondar a coluna."] }
+    { id: "remada-maquina", name: "Remada na máquina", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, visualId: "remada", tips: ["Ajuste o apoio para manter o peito estável.", "Puxe as manoplas aproximando as escápulas.", "Retorne sem arredondar a coluna."] },
+    { id: "puxada-aberta-supinada", name: "Puxada aberta supinada", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 4, optional: true, visualId: "puxada", tips: ["Segure a barra aberta com as palmas voltadas para você.", "Puxe em direção à parte alta do peito, cotovelos para baixo.", "Suba controlando sem encolher os ombros."] },
+    { id: "remada-articulada-neutra-unilateral", name: "Remada articulada neutra unilateral", detail: "Dorsais • Romboides", target: "back", targetLabel: "dorsais", sets: 3, optional: true, visualId: "remada", tips: ["Apoie o peito e segure a manopla com pegada neutra.", "Puxe um braço por vez levando o cotovelo para trás do tronco.", "Retorne devagar sem girar o tronco."] },
+    { id: "remada-media-polia", name: "Remada média na polia", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, visualId: "remada", tips: ["Sente com a coluna neutra e o peito aberto.", "Puxe o cabo na altura do meio do tronco.", "Aproxime as escápulas e volte sem embalar."] }
   ]},
   { id: "pernas", label: "Pernas", icon: "⟋", code: "Treino C", exercises: [
     { id: "agachamento", name: "Agachamento livre", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps", sets: 4, tips: ["Mantenha os pés firmes e o abdômen ativo.", "Desça com joelhos acompanhando a ponta dos pés.", "Suba empurrando o chão, sem curvar a coluna."] },
@@ -52,7 +56,8 @@ self.REP_WORKOUT_PLAN = [
     { id: "elevacao-pelvica", name: "Elevação pélvica", detail: "Glúteos • Posteriores", target: "hamstrings", targetLabel: "glúteos", sets: 4, optional: true, tips: ["Apoie as escápulas no banco.", "Eleve o quadril mantendo as costelas baixas.", "Contraia os glúteos no topo sem arquear a lombar."] },
     { id: "panturrilha-sentado", name: "Panturrilha sentado", detail: "Panturrilhas", target: "calves", targetLabel: "panturrilhas", sets: 4, optional: true, tips: ["Apoie a ponta dos pés na plataforma.", "Eleve os calcanhares até o máximo controle.", "Desça lentamente até alongar."] },
     { id: "agachamento-sumo", name: "Agachamento sumô", detail: "Glúteos • Adutores • Quadríceps", target: "quads", targetLabel: "glúteos e parte interna das coxas", sets: 3, optional: true, visualId: "agachamento", tips: ["Afaste os pés e aponte as pontas levemente para fora.", "Desça mantendo os joelhos alinhados aos pés.", "Suba contraindo glúteos e empurrando o chão."] },
-    { id: "passada", name: "Passada com halteres", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 3, optional: true, visualId: "afundo", tips: ["Dê passos estáveis e mantenha o tronco ereto.", "Desça o joelho de trás em direção ao chão.", "Impulsione com a perna da frente e avance."] }
+    { id: "passada", name: "Passada com halteres", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 3, optional: true, visualId: "afundo", tips: ["Dê passos estáveis e mantenha o tronco ereto.", "Desça o joelho de trás em direção ao chão.", "Impulsione com a perna da frente e avance."] },
+    { id: "agachamento-smith", name: "Agachamento guiado (Smith)", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 3, optional: true, noVisual: true, tips: ["Posicione os pés levemente à frente da barra.", "Desça mantendo o tronco firme e os joelhos alinhados aos pés.", "Suba empurrando o chão sem travar os joelhos."] }
   ]},
   { id: "ombros", label: "Ombros", icon: "◇", code: "Treino D", exercises: [
     { id: "desenvolvimento", name: "Desenvolvimento", detail: "Deltoides • Tríceps", target: "shoulders", targetLabel: "ombros", sets: 4, tips: ["Mantenha o tronco firme e os punhos alinhados.", "Empurre os halteres acima da cabeça.", "Desça até os cotovelos ficarem próximos de 90°."] },
@@ -71,12 +76,14 @@ self.REP_WORKOUT_PLAN = [
     { id: "rosca-concentrada", name: "Rosca concentrada", detail: "Bíceps", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, tips: ["Apoie o cotovelo na parte interna da coxa.", "Suba o halter contraindo o bíceps.", "Desça lentamente sem perder a posição."] },
     { id: "rosca-inclinada", name: "Rosca inclinada", detail: "Bíceps", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, tips: ["Mantenha as costas apoiadas no banco.", "Flexione sem projetar os cotovelos.", "Controle a descida até alongar o bíceps."] },
     { id: "rosca-alternada", name: "Rosca alternada", detail: "Bíceps", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, visualId: "rosca-direta", tips: ["Mantenha os cotovelos junto ao tronco.", "Suba um halter de cada vez girando a palma para cima.", "Desça controlando antes de alternar o braço."] },
-    { id: "rosca-cabo", name: "Rosca bíceps no cabo", detail: "Bíceps • Tensão contínua", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, visualId: "rosca-direta", tips: ["Use a polia baixa e mantenha os cotovelos fixos.", "Flexione até aproximar as mãos dos ombros.", "Retorne sem deixar as placas encostarem."] }
+    { id: "rosca-cabo", name: "Rosca bíceps no cabo", detail: "Bíceps • Tensão contínua", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, visualId: "rosca-direta", tips: ["Use a polia baixa e mantenha os cotovelos fixos.", "Flexione até aproximar as mãos dos ombros.", "Retorne sem deixar as placas encostarem."] },
+    { id: "rosca-bayesian", name: "Rosca Bayesian", detail: "Bíceps (cabeça longa)", target: "biceps", targetLabel: "bíceps", sets: 4, optional: true, noVisual: true, tips: ["De costas para a polia baixa, deixe o braço levemente atrás do tronco.", "Flexione o cotovelo sem trazer o ombro para frente.", "Desça até alongar bem o bíceps."] },
+    { id: "rosca-martelo-corda", name: "Rosca martelo com corda na polia baixa", detail: "Bíceps • Braquial", target: "biceps", targetLabel: "bíceps e braquial", sets: 3, optional: true, visualId: "rosca-martelo", tips: ["Segure a corda com as palmas voltadas entre si.", "Suba mantendo os cotovelos colados ao corpo.", "Desça controlando sem deixar as placas encostarem."] }
   ]},
   { id: "triceps", label: "Tríceps", icon: "⌁", code: "Treino F", exercises: [
     { id: "triceps-polia", name: "Tríceps na polia", detail: "Tríceps", target: "triceps", targetLabel: "tríceps", sets: 3, tips: ["Trave os cotovelos junto ao corpo.", "Estenda os braços até o final.", "Volte sem deixar os ombros avançarem."] },
     { id: "triceps-frances", name: "Tríceps francês", detail: "Tríceps", target: "triceps", targetLabel: "tríceps", sets: 3, tips: ["Mantenha os cotovelos apontados para frente.", "Desça o halter atrás da cabeça.", "Estenda os braços sem arquear a lombar."] },
-    { id: "paralelas-triceps", name: "Paralelas para tríceps", detail: "Tríceps • Peitoral", target: "triceps", targetLabel: "tríceps", sets: 3, optional: true, tips: ["Mantenha o tronco mais vertical.", "Desça com os cotovelos apontando para trás.", "Estenda os braços sem perder o controle."] },
+    { id: "paralelas-triceps", name: "Tríceps paralela livre", detail: "Tríceps • Peitoral", target: "triceps", targetLabel: "tríceps", sets: 3, optional: true, tips: ["Mantenha o tronco mais vertical.", "Desça com os cotovelos apontando para trás.", "Estenda os braços sem perder o controle."] },
     { id: "supino-fechado", name: "Supino fechado", detail: "Tríceps • Peitoral", target: "triceps", targetLabel: "tríceps", sets: 3, optional: true, tips: ["Use uma pegada na largura dos ombros.", "Desça a barra mantendo os cotovelos próximos.", "Empurre concentrando a força nos tríceps."] },
     { id: "triceps-testa", name: "Tríceps testa", detail: "Tríceps", target: "triceps", targetLabel: "tríceps", sets: 3, optional: true, tips: ["Mantenha os braços apontados para cima.", "Flexione apenas os cotovelos.", "Estenda sem deixar os cotovelos abrirem."] },
     { id: "triceps-corda", name: "Tríceps corda", detail: "Tríceps", target: "triceps", targetLabel: "tríceps", sets: 3, optional: true, visualId: "triceps-polia", tips: ["Mantenha os cotovelos colados ao corpo.", "Estenda e separe as pontas da corda no final.", "Volte devagar sem mover os ombros."] },
@@ -93,6 +100,33 @@ self.REP_WORKOUT_PLAN = [
   ]}
 ];
 
+/*
+ * Treino em casa: só peso do corpo (no máximo uma cadeira ou o chão).
+ * Exercícios que já existem no catálogo entram pelo mesmo id, então o
+ * histórico de uma flexão feita em casa ou na academia é um só.
+ */
+(function () {
+  const byId = id => self.REP_WORKOUT_PLAN.flatMap(group => group.exercises).find(exercise => exercise.id === id);
+  const reuse = (id, overrides) => Object.assign({}, byId(id), overrides);
+  self.REP_WORKOUT_PLAN.push({ id: "casa", label: "Em casa", icon: "⌂", code: "Treino Casa", exercises: [
+    { id: "agachamento-livre-corpo", name: "Agachamento sem peso", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 4, visualId: "agachamento", tips: ["Pés na largura dos ombros, braços estendidos à frente para equilibrar.", "Leve o quadril para trás e desça até as coxas ficarem paralelas ao chão.", "Suba empurrando o chão com o pé inteiro, sem deixar os joelhos caírem para dentro."] },
+    reuse("flexao", { optional: false }),
+    { id: "afundo-livre", name: "Afundo sem peso", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 3, visualId: "afundo", tips: ["Dê um passo largo à frente com as mãos na cintura.", "Desça até o joelho de trás quase encostar no chão.", "Volte empurrando com a perna da frente e troque de lado."] },
+    { id: "ponte-gluteo", name: "Ponte de glúteo no chão", detail: "Glúteos • Posteriores", target: "hamstrings", targetLabel: "glúteos", sets: 3, noVisual: true, tips: ["Deite de barriga para cima, joelhos dobrados e pés apoiados no chão.", "Eleve o quadril até alinhar joelhos, quadril e ombros.", "Segure um segundo contraindo os glúteos e desça devagar."] },
+    { id: "flexao-pike", name: "Flexão pike (ombros)", detail: "Deltoides • Tríceps", target: "shoulders", targetLabel: "ombros", sets: 3, noVisual: true, tips: ["Faça um V invertido: mãos e pés no chão, quadril lá em cima.", "Dobre os cotovelos levando o topo da cabeça em direção ao chão.", "Empurre de volta mantendo o quadril alto."] },
+    { id: "triceps-cadeira", name: "Tríceps no banco ou cadeira", detail: "Tríceps", target: "triceps", targetLabel: "tríceps", sets: 3, noVisual: true, tips: ["Apoie as mãos na beirada de uma cadeira firme, de costas para ela.", "Desça dobrando os cotovelos para trás até uns 90°.", "Estenda os braços sem encolher os ombros. Pernas dobradas deixam mais fácil."] },
+    { id: "superman", name: "Superman", detail: "Lombar • Costas • Glúteos", target: "back", targetLabel: "lombar e costas", sets: 3, noVisual: true, tips: ["Deite de bruços com os braços estendidos à frente.", "Eleve braços, peito e pernas do chão ao mesmo tempo.", "Segure dois segundos no alto e desça com controle."] },
+    reuse("prancha", { optional: false }),
+    { id: "flexao-diamante", name: "Flexão fechada (diamante)", detail: "Tríceps • Peitoral", target: "triceps", targetLabel: "tríceps", sets: 3, optional: true, visualId: "flexao", tips: ["Junte as mãos embaixo do peito formando um losango com os dedos.", "Desça mantendo os cotovelos perto do corpo.", "Empurre o chão com o corpo alinhado. Joelhos no chão deixam mais fácil."] },
+    { id: "agachamento-bulgaro", name: "Agachamento búlgaro na cadeira", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps e glúteos", sets: 3, optional: true, visualId: "afundo", tips: ["Apoie o peito do pé de trás no assento de uma cadeira.", "Desça com o tronco firme até a coxa da frente ficar paralela ao chão.", "Suba com a perna da frente e troque de lado."] },
+    { id: "panturrilha-degrau", name: "Panturrilha no degrau", detail: "Panturrilhas", target: "calves", targetLabel: "panturrilhas", sets: 4, optional: true, noVisual: true, tips: ["Fique com a ponta dos pés na beirada de um degrau, segurando na parede.", "Suba o calcanhar o máximo possível.", "Desça devagar até abaixo da linha do degrau."] },
+    { id: "prancha-lateral", name: "Prancha lateral", detail: "Oblíquos • Core", target: "core", targetLabel: "oblíquos", sets: 3, optional: true, noVisual: true, tips: ["Apoie o antebraço no chão embaixo do ombro, pernas estendidas.", "Eleve o quadril até o corpo formar uma linha reta.", "Segure o tempo combinado e troque de lado."] },
+    reuse("bicicleta"),
+    { id: "mountain-climber", name: "Escalador (mountain climber)", detail: "Core • Cardio", target: "core", targetLabel: "core", sets: 3, optional: true, noVisual: true, tips: ["Comece na posição de flexão, braços estendidos.", "Traga um joelho em direção ao peito e troque rápido de perna.", "Mantenha o quadril baixo e o abdômen firme o tempo todo."] },
+    { id: "polichinelo", name: "Polichinelo", detail: "Cardio • Aquecimento", target: "calves", targetLabel: "corpo inteiro", sets: 3, optional: true, noVisual: true, tips: ["Comece em pé com os braços ao lado do corpo.", "Salte abrindo as pernas e levando os braços acima da cabeça.", "Salte de volta à posição inicial em ritmo constante."] }
+  ]});
+})();
+
 // Derivado do catálogo: consumido pelo service worker para montar a lista
 // de assets e pelo app para busca por id.
-self.REP_EXERCISE_IDS = [...new Set(self.REP_WORKOUT_PLAN.flatMap(group => group.exercises.map(exercise => exercise.visualId || exercise.id)))];
+self.REP_EXERCISE_IDS = [...new Set(self.REP_WORKOUT_PLAN.flatMap(group => group.exercises.filter(exercise => !exercise.noVisual).map(exercise => exercise.visualId || exercise.id)))];
