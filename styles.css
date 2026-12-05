@@ -231,6 +231,12 @@ dialog h2 { margin-bottom: 18px; font-size: 1.55rem; }
 .picker-card > i { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #46515b; border-radius: 9px; color: transparent; font-size: .78rem; font-style: normal; }
 .picker-card input:checked ~ i { border-color: var(--accent); background: var(--accent); color: #0b0d10; }
 .picker-card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.picker-warn { margin-top: 5px; color: #f5c451; font-size: .68rem; font-style: normal; font-weight: 800; line-height: 1.25; }
+.picker-card.redundant { border-color: rgba(245,196,81,.55); }
+.redundancy-note { margin: 0 0 12px; padding: 11px 13px; border: 1px solid rgba(245,196,81,.4); border-radius: 14px; background: rgba(245,196,81,.08); color: #e9dcb8; font-size: .76rem; line-height: 1.45; }
+.redundancy-note strong { color: #f5c451; }
+.redundancy-note .text-button { min-height: 0; padding: 0; margin-left: 4px; color: #f5c451; font-weight: 900; text-decoration: underline; }
+#pickerWarning { margin: 14px 0 0; }
 .picker-footer { position: sticky; z-index: 4; bottom: -25px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin: 16px -25px -25px; padding: 14px 25px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(23,28,33,.96); backdrop-filter: blur(14px); }
 .picker-footer > span { color: var(--muted); font-size: .78rem; font-weight: 800; white-space: nowrap; }
 .picker-footer .primary-button { margin: 0; }

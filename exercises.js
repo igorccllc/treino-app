@@ -129,6 +129,39 @@ self.REP_WORKOUT_PLAN = [
   ]});
 })();
 
+/*
+ * Movimentos equivalentes: mesmo músculo principal trabalhado do mesmo
+ * jeito. Escolher dois do mesmo grupo na mesma ficha costuma ser
+ * redundante, e o app avisa. Variações que mudam o ângulo ou a parte do
+ * músculo (supino inclinado x reto, rosca Scott x rosca em pé) ficam em
+ * grupos separados de propósito: combiná-las é escolha comum de treino.
+ */
+self.REP_PATTERNS = [
+  { label: "supino / empurrar na horizontal", ids: ["supino-reto", "chest-press-maquina", "flexao"] },
+  { label: "supino declinado / paralelas para peito", ids: ["supino-declinado", "dips-peito"] },
+  { label: "crucifixo", ids: ["crucifixo", "peck-deck", "crossover"] },
+  { label: "puxada vertical", ids: ["puxada", "puxada-neutra", "puxada-aberta-supinada", "barra-fixa"] },
+  { label: "remada com os dois braços", ids: ["remada", "remada-maquina", "remada-media-polia", "remada-articulada", "remada-t"] },
+  { label: "remada unilateral", ids: ["serrote", "remada-articulada-neutra-unilateral"] },
+  { label: "extensão de lombar", ids: ["hiperextensao", "superman"] },
+  { label: "agachamento", ids: ["agachamento", "agachamento-smith", "agachamento-livre-corpo"] },
+  { label: "afundo / passada", ids: ["afundo", "passada", "afundo-livre", "agachamento-bulgaro"] },
+  { label: "elevação de quadril", ids: ["elevacao-pelvica", "ponte-gluteo"] },
+  { label: "panturrilha em pé", ids: ["panturrilha", "panturrilha-degrau"] },
+  { label: "desenvolvimento", ids: ["desenvolvimento", "arnold-press", "desenvolvimento-maquina", "flexao-pike"] },
+  { label: "elevação lateral", ids: ["elevacao-lateral", "elevacao-lateral-polia"] },
+  { label: "deltoide posterior", ids: ["facepull", "voador-inverso"] },
+  { label: "rosca em pé", ids: ["rosca-direta", "rosca-alternada", "rosca-cabo"] },
+  { label: "rosca com braço apoiado", ids: ["rosca-scott", "rosca-concentrada"] },
+  { label: "rosca com braço para trás", ids: ["rosca-inclinada", "rosca-bayesian"] },
+  { label: "rosca martelo", ids: ["rosca-martelo", "rosca-martelo-corda"] },
+  { label: "tríceps na polia", ids: ["triceps-polia", "triceps-corda", "triceps-unilateral"] },
+  { label: "mergulho para tríceps", ids: ["paralelas-triceps", "triceps-cadeira"] },
+  { label: "empurrar com pegada fechada", ids: ["supino-fechado", "flexao-diamante"] },
+  { label: "abdominal", ids: ["abdominal-cabo", "decline-crunch"] },
+  { label: "rotação de tronco", ids: ["bicicleta", "russian-twist"] }
+];
+
 // Derivado do catálogo: consumido pelo service worker para montar a lista
 // de assets e pelo app para busca por id.
 self.REP_EXERCISE_IDS = [...new Set(self.REP_WORKOUT_PLAN.flatMap(group => group.exercises.filter(exercise => !exercise.noVisual).map(exercise => exercise.visualId || exercise.id)))];
