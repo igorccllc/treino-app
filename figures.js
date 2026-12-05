@@ -22,6 +22,7 @@
  *
  * "N" é o lado mais perto de quem olha (desenhado por cima), "F" o de trás.
  * focus: grupos destacados em verde — arms, legs, thighs, shins, torso.
+ * lever: { pivot } desenha a alavanca de uma máquina articulada presa à mão "N".
  */
 (function (global) {
   const L = { torso: 28, neck: 3, head: 6.5, ua: 15, fa: 14, th: 22, sh: 21, foot: 7 };
@@ -92,6 +93,15 @@
       poses: [
         { pelvis: [53, 78], torso: -14, armN: { to: [82, 100], bend: 1 }, armF: { to: [80, 100], bend: 1 }, legN: { to: [62, 94], bend: 1, foot: 150 }, legF: { to: [12, 99], bend: 1, foot: 160 } },
         { pelvis: [53, 78], torso: -14, armN: { to: [82, 100], bend: 1 }, armF: { to: [80, 100], bend: 1 }, legN: { to: [14, 99], bend: 1, foot: 160 }, legF: { to: [60, 94], bend: 1, foot: 150 } }
+      ]
+    },
+    "remada-articulada": {
+      focus: ["torso", "arms"],
+      props: [{ type: "seat", x: 20, w: 24, y: 70 }, { type: "pad", x: 40, y: 36, h: 20 }, { type: "footplate", x: 62, y: 98 }],
+      lever: { pivot: [76, 96] },
+      poses: [
+        { pelvis: [33, 66], torso: -86, armN: { to: [64, 42], bend: -1 }, armF: { to: [62, 43], bend: -1 }, legN: { to: [64, 95], bend: 1, foot: -60 }, legF: { to: [62, 95], bend: 1, foot: -60 } },
+        { pelvis: [33, 66], torso: -92, armN: { to: [37, 44], bend: -1 }, armF: { to: [35, 45], bend: -1 }, legN: { to: [64, 95], bend: 1, foot: -60 }, legF: { to: [62, 95], bend: 1, foot: -60 } }
       ]
     },
     "polichinelo": {
@@ -188,6 +198,9 @@
           + `<line x1="${x + 2}" y1="${s}" x2="${x + 2}" y2="${s - 26}"/></g>`;
       }
       if (prop.type === "step") return `<rect class="fig-prop-fill" x="${prop.x}" y="${100 - prop.h}" width="${prop.w}" height="${prop.h}" rx="1.5"/>`;
+      if (prop.type === "seat") return `<g class="fig-prop"><rect x="${prop.x}" y="${prop.y}" width="${prop.w}" height="3.5" rx="1.5"/><line x1="${prop.x + prop.w / 2}" y1="${prop.y}" x2="${prop.x + prop.w / 2}" y2="100"/><line x1="${prop.x}" y1="100" x2="${prop.x + prop.w}" y2="100"/></g>`;
+      if (prop.type === "pad") return `<g class="fig-prop"><rect x="${prop.x}" y="${prop.y}" width="4" height="${prop.h}" rx="2"/><line x1="${prop.x + 4}" y1="${prop.y + prop.h / 2}" x2="${prop.x + 9}" y2="${prop.y + prop.h / 2}"/><line x1="${prop.x + 9}" y1="${prop.y + prop.h / 2}" x2="${prop.x + 9}" y2="100"/></g>`;
+      if (prop.type === "footplate") return `<g class="fig-prop"><line x1="${prop.x - 2}" y1="${prop.y}" x2="${prop.x + 8}" y2="${prop.y - 9}"/></g>`;
       if (prop.type === "wall") return `<rect class="fig-prop-fill" x="${prop.x}" y="-6" width="30" height="106"/>`;
       return "";
     }).join("");
@@ -226,7 +239,15 @@
     const spec = FIGURES[id];
     const eased = (1 - Math.cos(Math.PI * t)) / 2;
     const points = solve(interpolatePose(spec.poses[0], spec.poses[1], eased));
-    return figureSvg(points, spec.focus);
+    // Alavanca de máquina articulada: vai do pivô até a mão e gira junto com ela.
+    let lever = "";
+    if (spec.lever) {
+      const hand = points.segments.N.hand;
+      const p = spec.lever.pivot;
+      lever = `<g class="fig-prop"><line x1="${p[0]}" y1="${p[1]}" x2="${fmt(hand[0])}" y2="${fmt(hand[1])}"/>`
+        + `<circle cx="${p[0]}" cy="${p[1] - 6}" r="6" class="fig-plate"/></g>`;
+    }
+    return lever + figureSvg(points, spec.focus);
   }
 
   /*

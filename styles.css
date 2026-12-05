@@ -168,6 +168,7 @@ dialog h2 { margin-bottom: 18px; font-size: 1.55rem; }
 .fig-floor { stroke: #3a444d; stroke-width: 1.2; }
 .fig-prop line, .fig-prop rect { stroke: #4a5560; stroke-width: 2.2; fill: #4a5560; }
 .fig-prop-fill { fill: #2a3239; }
+.fig-prop .fig-plate { fill: #2a3239; stroke: #4a5560; stroke-width: 2.2; }
 .fig-near { stroke: #e8ecef; stroke-width: 4.2; }
 .fig-far { stroke: #7d8892; stroke-width: 4.2; }
 .fig-foot { stroke-width: 3.4; }
