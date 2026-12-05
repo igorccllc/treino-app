@@ -49,6 +49,26 @@ function setTotal(exercise) {
   return Number.isInteger(custom) && custom > 0 ? custom : Math.max(exercise.sets, state[exercise.id]?.length || 0);
 }
 
+/*
+ * Observações por exercício (altura do banco, pegada, ajuste da máquina).
+ * Não dependem do dia: a nota escrita hoje continua lá no próximo treino.
+ */
+const notesKey = "rep-exercise-notes-v1";
+let exerciseNotes = {};
+try {
+  const savedNotes = JSON.parse(localStorage.getItem(notesKey) || "{}");
+  if (savedNotes && typeof savedNotes === "object") exerciseNotes = savedNotes;
+} catch (error) {
+  exerciseNotes = {};
+}
+let notesTimer;
+function saveNotes(immediate) {
+  clearTimeout(notesTimer);
+  const write = () => localStorage.setItem(notesKey, JSON.stringify(exerciseNotes));
+  if (immediate) write();
+  else notesTimer = setTimeout(write, 300);
+}
+
 /* Aceita 12,5 ou 12.5; descarta letras e um segundo separador. */
 function cleanWeight(value) {
   const clean = value.replace(/[^\d.,]/g, "");
@@ -101,6 +121,7 @@ function saveState(immediate) {
 function flushState() {
   clearTimeout(persistTimer);
   RepDB.save(todayKey);
+  if (notesTimer) saveNotes(true);
 }
 
 function showToast(message) {
@@ -185,7 +206,7 @@ function renderWorkout() {
       <div class="exercise-head">
         <div class="exercise-number">${String(exerciseIndex + 1).padStart(2, "0")}</div>
         <div class="exercise-info">
-          <div><span class="exercise-group-tag">${exercise.groupLabel}</span><h3 class="exercise-name">${exercise.name}</h3><p class="exercise-detail">${exercise.detail}</p></div>
+          <div><span class="exercise-group-tag">${exercise.groupLabel}</span><h3 class="exercise-name">${exercise.name}</h3><p class="exercise-detail">${exercise.detail}</p><p class="exercise-note-preview"${exerciseNotes[exercise.id] ? "" : " hidden"}>📝 ${escapeHtml(exerciseNotes[exercise.id] || "")}</p></div>
           <button class="muscle-map target-${exercise.target}" type="button" data-motion="${exercise.id}" aria-label="Abrir animação de ${exercise.name}. Foco principal: ${exercise.targetLabel}" title="Ver movimento e músculos trabalhados">
             <img src="./body-map.png" alt=""><span aria-hidden="true"></span><span aria-hidden="true"></span>
             <i aria-hidden="true">▶</i>
@@ -197,6 +218,7 @@ function renderWorkout() {
       <div class="exercise-body" id="sets-${exercise.id}">
         <div class="table-head"><span>SÉRIE</span><span>PESO</span><span>REPS</span><span>OK</span></div>
         <div class="set-list">${rows}</div>
+        <label class="exercise-note">Observações<textarea rows="2" maxlength="500" data-note placeholder="Ex.: banco na altura 4, pegada aberta">${escapeHtml(exerciseNotes[exercise.id] || "")}</textarea></label>
         <div class="exercise-actions">
           <button class="motion-button" type="button" data-motion="${exercise.id}"><span aria-hidden="true">▶</span> Ver movimento</button>
           <div class="set-buttons">
@@ -407,6 +429,18 @@ listEl.addEventListener("click", event => {
 });
 
 listEl.addEventListener("input", event => {
+  const note = event.target.closest("textarea[data-note]");
+  if (note) {
+    const card = note.closest(".exercise-card");
+    const text = note.value.trim();
+    if (text) exerciseNotes[card.dataset.exercise] = note.value;
+    else delete exerciseNotes[card.dataset.exercise];
+    const preview = card.querySelector(".exercise-note-preview");
+    preview.hidden = !text;
+    preview.textContent = text ? `📝 ${text}` : "";
+    saveNotes();
+    return;
+  }
   const input = event.target.closest("input[data-field]");
   if (!input) return;
   const card = input.closest(".exercise-card");
