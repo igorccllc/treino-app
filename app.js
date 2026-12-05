@@ -165,7 +165,11 @@ function renderWorkout() {
     updateProgress();
     return;
   }
-  listEl.innerHTML = selectedExercises.map((exercise, exerciseIndex) => {
+  const repeated = redundancies(selectedExercises.map(exercise => exercise.id));
+  const repeatedNote = repeated.length
+    ? `<p class="redundancy-note"><strong>Exercícios repetidos nesta ficha.</strong> ${escapeHtml(redundancyText(repeated))}. Trabalham o mesmo músculo do mesmo jeito; normalmente um de cada basta. <button class="text-button" type="button" data-open-picker>Ajustar</button></p>`
+    : "";
+  listEl.innerHTML = repeatedNote + selectedExercises.map((exercise, exerciseIndex) => {
     const currentSets = setTotal(exercise);
     const rows = Array.from({ length: currentSets }, (_, index) => {
       const set = getSet(exercise.id, index);
@@ -255,8 +259,53 @@ function findExercise(id) {
 }
 
 function updatePickerCount() {
-  const count = document.querySelectorAll('#exercisePickerList input[type="checkbox"]:checked').length;
+  const checked = [...document.querySelectorAll('#exercisePickerList input[type="checkbox"]:checked')].map(input => input.value);
+  const count = checked.length;
   document.querySelector("#pickerCount").textContent = `${count} ${count === 1 ? "selecionado" : "selecionados"}`;
+  updatePickerWarnings(checked);
+}
+
+/*
+ * Exercícios redundantes: dois ou mais do mesmo grupo de REP_PATTERNS na
+ * mesma ficha. Só avisa; a escolha continua sendo de quem treina.
+ */
+function redundancies(ids) {
+  const selected = new Set(ids);
+  return (self.REP_PATTERNS || [])
+    .map(pattern => ({ label: pattern.label, ids: pattern.ids.filter(id => selected.has(id)) }))
+    .filter(group => group.ids.length > 1);
+}
+
+function exerciseName(id) {
+  return findExercise(id)?.name || id;
+}
+
+function listNames(ids) {
+  const names = ids.map(exerciseName);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}` : names[0];
+}
+
+function redundancyText(groups) {
+  return groups.map(group => `${listNames(group.ids)} (${group.label})`).join("; ");
+}
+
+function updatePickerWarnings(checked) {
+  const groups = redundancies(checked);
+  const byId = new Map();
+  groups.forEach(group => group.ids.forEach(id => byId.set(id, group.ids.filter(other => other !== id))));
+  document.querySelectorAll("#exercisePickerList .picker-card").forEach(card => {
+    const id = card.querySelector("input").value;
+    const warn = card.querySelector(".picker-warn");
+    const others = byId.get(id);
+    warn.hidden = !others;
+    warn.textContent = others ? `Mesmo movimento que ${listNames(others)}` : "";
+    card.classList.toggle("redundant", Boolean(others));
+  });
+  const note = document.querySelector("#pickerWarning");
+  note.hidden = !groups.length;
+  note.innerHTML = groups.length
+    ? `<strong>Exercícios repetidos.</strong> ${escapeHtml(redundancyText(groups))}. Trabalham o mesmo músculo do mesmo jeito; normalmente um de cada basta.`
+    : "";
 }
 
 function openExercisePicker() {
@@ -274,7 +323,7 @@ function openExercisePicker() {
           <label class="picker-card">
             <input type="checkbox" value="${exercise.id}" ${selected.has(exercise.id) ? "checked" : ""}>
             ${exercise.noVisual ? (RepFigures.has(exercise.id) ? `<div class="picker-noimg picker-figure">${RepFigures.staticSvg(exercise.id, "", 1)}</div>` : `<div class="picker-noimg" aria-hidden="true">▶</div>`) : `<img src="./exercises/${exercise.visualId || exercise.id}-0.jpg" alt="">`}
-            <span><strong>${exercise.name}</strong><small>${exercise.detail}</small></span>
+            <span><strong>${exercise.name}</strong><small>${exercise.detail}</small><em class="picker-warn" hidden></em></span>
             <i aria-hidden="true">✓</i>
           </label>`).join("")}
       </div>

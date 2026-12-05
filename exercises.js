@@ -44,6 +44,7 @@ self.REP_WORKOUT_PLAN = [
     { id: "remada-maquina", name: "Remada na máquina", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, visualId: "remada", tips: ["Ajuste o apoio para manter o peito estável.", "Puxe as manoplas aproximando as escápulas.", "Retorne sem arredondar a coluna."] },
     { id: "puxada-aberta-supinada", name: "Puxada aberta supinada", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 4, optional: true, visualId: "puxada", tips: ["Segure a barra aberta com as palmas voltadas para você.", "Puxe em direção à parte alta do peito, cotovelos para baixo.", "Suba controlando sem encolher os ombros."] },
     { id: "remada-articulada-neutra-unilateral", name: "Remada articulada neutra unilateral", detail: "Dorsais • Romboides", target: "back", targetLabel: "dorsais", sets: 3, optional: true, visualId: "remada", tips: ["Apoie o peito e segure a manopla com pegada neutra.", "Puxe um braço por vez levando o cotovelo para trás do tronco.", "Retorne devagar sem girar o tronco."] },
+    { id: "remada-articulada", name: "Remada sentada articulada (máquina de anilhas)", detail: "Dorsais • Trapézio • Romboides • Bíceps", target: "back", targetLabel: "dorsais e meio das costas", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para o peito encostar no apoio e as manoplas ficarem na altura do peito.", "Puxe as manoplas levando os cotovelos para trás e juntando as escápulas.", "Volte devagar até esticar os braços, sem tirar o peito do apoio."] },
     { id: "remada-media-polia", name: "Remada média na polia", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, visualId: "remada", tips: ["Sente com a coluna neutra e o peito aberto.", "Puxe o cabo na altura do meio do tronco.", "Aproxime as escápulas e volte sem embalar."] }
   ]},
   { id: "pernas", label: "Pernas", icon: "⟋", code: "Treino C", exercises: [
@@ -127,6 +128,39 @@ self.REP_WORKOUT_PLAN = [
     { id: "polichinelo", name: "Polichinelo", detail: "Cardio • Aquecimento", target: "calves", targetLabel: "corpo inteiro", sets: 3, optional: true, noVisual: true, tips: ["Comece em pé com os braços ao lado do corpo.", "Salte abrindo as pernas e levando os braços acima da cabeça.", "Salte de volta à posição inicial em ritmo constante."] }
   ]});
 })();
+
+/*
+ * Movimentos equivalentes: mesmo músculo principal trabalhado do mesmo
+ * jeito. Escolher dois do mesmo grupo na mesma ficha costuma ser
+ * redundante, e o app avisa. Variações que mudam o ângulo ou a parte do
+ * músculo (supino inclinado x reto, rosca Scott x rosca em pé) ficam em
+ * grupos separados de propósito: combiná-las é escolha comum de treino.
+ */
+self.REP_PATTERNS = [
+  { label: "supino / empurrar na horizontal", ids: ["supino-reto", "chest-press-maquina", "flexao"] },
+  { label: "supino declinado / paralelas para peito", ids: ["supino-declinado", "dips-peito"] },
+  { label: "crucifixo", ids: ["crucifixo", "peck-deck", "crossover"] },
+  { label: "puxada vertical", ids: ["puxada", "puxada-neutra", "puxada-aberta-supinada", "barra-fixa"] },
+  { label: "remada com os dois braços", ids: ["remada", "remada-maquina", "remada-media-polia", "remada-articulada", "remada-t"] },
+  { label: "remada unilateral", ids: ["serrote", "remada-articulada-neutra-unilateral"] },
+  { label: "extensão de lombar", ids: ["hiperextensao", "superman"] },
+  { label: "agachamento", ids: ["agachamento", "agachamento-smith", "agachamento-livre-corpo"] },
+  { label: "afundo / passada", ids: ["afundo", "passada", "afundo-livre", "agachamento-bulgaro"] },
+  { label: "elevação de quadril", ids: ["elevacao-pelvica", "ponte-gluteo"] },
+  { label: "panturrilha em pé", ids: ["panturrilha", "panturrilha-degrau"] },
+  { label: "desenvolvimento", ids: ["desenvolvimento", "arnold-press", "desenvolvimento-maquina", "flexao-pike"] },
+  { label: "elevação lateral", ids: ["elevacao-lateral", "elevacao-lateral-polia"] },
+  { label: "deltoide posterior", ids: ["facepull", "voador-inverso"] },
+  { label: "rosca em pé", ids: ["rosca-direta", "rosca-alternada", "rosca-cabo"] },
+  { label: "rosca com braço apoiado", ids: ["rosca-scott", "rosca-concentrada"] },
+  { label: "rosca com braço para trás", ids: ["rosca-inclinada", "rosca-bayesian"] },
+  { label: "rosca martelo", ids: ["rosca-martelo", "rosca-martelo-corda"] },
+  { label: "tríceps na polia", ids: ["triceps-polia", "triceps-corda", "triceps-unilateral"] },
+  { label: "mergulho para tríceps", ids: ["paralelas-triceps", "triceps-cadeira"] },
+  { label: "empurrar com pegada fechada", ids: ["supino-fechado", "flexao-diamante"] },
+  { label: "abdominal", ids: ["abdominal-cabo", "decline-crunch"] },
+  { label: "rotação de tronco", ids: ["bicicleta", "russian-twist"] }
+];
 
 // Derivado do catálogo: consumido pelo service worker para montar a lista
 // de assets e pelo app para busca por id.
