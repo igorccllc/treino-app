@@ -18,7 +18,9 @@
  *            esquerda — usado nas vistas de frente
  *   armN/armF/legN/legF  { to: [x, y] } alvo absoluto, { rel: [dx, dy] }
  *            relativo ao quadril, ou { a: [a1, a2] } ângulos dos segmentos;
- *            bend (1 ou -1) escolhe o lado da articulação; foot = ângulo do pé
+ *            bend (1 ou -1) escolhe o lado da articulação; foot = ângulo do pé;
+ *            straight encurta o braço em vez de dobrar (movimento para a frente
+ *            numa vista de frente)
  *
  * "N" é o lado mais perto de quem olha (desenhado por cima), "F" o de trás.
  * focus: grupos destacados em verde — arms, legs, thighs, shins, torso.
@@ -104,6 +106,15 @@
         { pelvis: [33, 66], torso: -92, armN: { to: [37, 44], bend: -1 }, armF: { to: [35, 45], bend: -1 }, legN: { to: [64, 95], bend: 1, foot: -60 }, legF: { to: [62, 95], bend: 1, foot: -60 } }
       ]
     },
+    "peck-deck": {
+      focus: ["torso"],
+      view: "frente",
+      props: [{ type: "backrest", x: 47, w: 26, top: 22, seat: 70 }],
+      poses: [
+        { pelvis: [60, 70], torso: -90, spread: { sh: 9, hip: 6 }, armN: { to: [97, 42], bend: -1, straight: true }, armF: { to: [23, 42], bend: 1, straight: true }, legN: { to: [75, 99], bend: 1, foot: 10 }, legF: { to: [45, 99], bend: -1, foot: 170 } },
+        { pelvis: [60, 70], torso: -90, spread: { sh: 9, hip: 6 }, armN: { to: [62, 45], bend: -1, straight: true }, armF: { to: [58, 45], bend: 1, straight: true }, legN: { to: [75, 99], bend: 1, foot: 10 }, legF: { to: [45, 99], bend: -1, foot: 170 } }
+      ]
+    },
     "polichinelo": {
       focus: ["arms", "legs"],
       view: "frente",
@@ -137,6 +148,12 @@
       return [joint, add(joint, dir(spec.a[1], b))];
     }
     const target = spec.rel ? add(pelvis, spec.rel) : spec.to;
+    if (spec.straight) {
+      // Braço quase esticado indo para a frente, visto de frente: encurta
+      // na projeção em vez de dobrar o cotovelo.
+      const scale = Math.min(1, Math.hypot(target[0] - root[0], target[1] - root[1]) / (a + b) * 1.04);
+      return twoBone(root, target, a * scale, b * scale, spec.bend);
+    }
     return twoBone(root, target, a, b, spec.bend);
   }
 
@@ -167,7 +184,7 @@
   function interpolatePose(a, b, t) {
     const mixPoint = (p, q) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
     const mixLimb = (p, q) => {
-      const mixed = { bend: p.bend, foot: lerp(p.foot === undefined ? 0 : p.foot, q.foot === undefined ? 0 : q.foot, t) };
+      const mixed = { bend: p.bend, straight: p.straight, foot: lerp(p.foot === undefined ? 0 : p.foot, q.foot === undefined ? 0 : q.foot, t) };
       if (p.a && q.a) mixed.a = [lerp(p.a[0], q.a[0], t), lerp(p.a[1], q.a[1], t)];
       else if (p.rel && q.rel) mixed.rel = mixPoint(p.rel, q.rel);
       else mixed.to = mixPoint(p.to || p.rel, q.to || q.rel);
@@ -198,6 +215,7 @@
           + `<line x1="${x + 2}" y1="${s}" x2="${x + 2}" y2="${s - 26}"/></g>`;
       }
       if (prop.type === "step") return `<rect class="fig-prop-fill" x="${prop.x}" y="${100 - prop.h}" width="${prop.w}" height="${prop.h}" rx="1.5"/>`;
+      if (prop.type === "backrest") return `<g class="fig-prop"><rect class="fig-prop-fill" x="${prop.x}" y="${prop.top}" width="${prop.w}" height="${prop.seat - prop.top}" rx="3"/><rect x="${prop.x - 4}" y="${prop.seat}" width="${prop.w + 8}" height="3.5" rx="1.5"/><line x1="${prop.x + prop.w / 2}" y1="${prop.seat}" x2="${prop.x + prop.w / 2}" y2="100"/></g>`;
       if (prop.type === "seat") return `<g class="fig-prop"><rect x="${prop.x}" y="${prop.y}" width="${prop.w}" height="3.5" rx="1.5"/><line x1="${prop.x + prop.w / 2}" y1="${prop.y}" x2="${prop.x + prop.w / 2}" y2="100"/><line x1="${prop.x}" y1="100" x2="${prop.x + prop.w}" y2="100"/></g>`;
       if (prop.type === "pad") return `<g class="fig-prop"><rect x="${prop.x}" y="${prop.y}" width="4" height="${prop.h}" rx="2"/><line x1="${prop.x + 4}" y1="${prop.y + prop.h / 2}" x2="${prop.x + 9}" y2="${prop.y + prop.h / 2}"/><line x1="${prop.x + 9}" y1="${prop.y + prop.h / 2}" x2="${prop.x + 9}" y2="100"/></g>`;
       if (prop.type === "footplate") return `<g class="fig-prop"><line x1="${prop.x - 2}" y1="${prop.y}" x2="${prop.x + 8}" y2="${prop.y - 9}"/></g>`;
