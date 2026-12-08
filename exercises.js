@@ -30,7 +30,8 @@ self.REP_WORKOUT_PLAN = [
     { id: "flexao", name: "Flexão de braços", detail: "Peitoral • Tríceps", target: "chest", targetLabel: "peitoral", sets: 3, optional: true, tips: ["Mantenha o corpo alinhado.", "Desça o peito com os cotovelos controlados.", "Empurre o chão mantendo o abdômen firme."] },
     { id: "supino-declinado", name: "Supino declinado", detail: "Peitoral inferior", target: "chest", targetLabel: "peitoral inferior", sets: 3, optional: true, tips: ["Prenda os pés e estabilize as escápulas.", "Desça os halteres na linha inferior do peito.", "Suba com controle e punhos alinhados."] },
     { id: "chest-press-maquina", name: "Chest press na máquina", detail: "Peitoral • Tríceps", target: "chest", targetLabel: "peitoral", sets: 3, optional: true, visualId: "supino-reto", tips: ["Ajuste o banco para as manoplas ficarem na linha do peito.", "Empurre sem tirar as costas do encosto.", "Retorne com controle até sentir o peitoral alongar."] },
-    { id: "peck-deck", name: "Crucifixo na máquina (Peck deck / Butterfly)", detail: "Peitoral", target: "chest", targetLabel: "peitoral", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para os cotovelos ficarem na linha do peito.", "Feche os braços contraindo o peitoral.", "Abra devagar sem deixar os ombros avançarem."] }
+    { id: "peck-deck", name: "Crucifixo na máquina (Peck deck / Butterfly)", detail: "Peitoral", target: "chest", targetLabel: "peitoral", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para os cotovelos ficarem na linha do peito.", "Feche os braços contraindo o peitoral.", "Abra devagar sem deixar os ombros avançarem."] },
+    { id: "supino-inclinado-maquina", name: "Supino inclinado na máquina (Incline chest press)", detail: "Peitoral superior • Ombros • Tríceps", target: "chest", targetLabel: "peitoral superior", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para as manoplas ficarem na altura da parte de cima do peito.", "Empurre para cima e para a frente sem tirar as costas e a cabeça do encosto.", "Volte devagar até sentir o peitoral alongar, sem deixar a carga bater."] }
   ]},
   { id: "costas", label: "Costas", icon: "⌁", code: "Treino B", exercises: [
     { id: "puxada", name: "Puxada frontal", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 4, tips: ["Segure a barra um pouco além dos ombros.", "Puxe em direção à parte alta do peito.", "Suba controlando sem encolher os ombros."] },
@@ -138,6 +139,7 @@ self.REP_WORKOUT_PLAN = [
  */
 self.REP_PATTERNS = [
   { label: "supino / empurrar na horizontal", ids: ["supino-reto", "chest-press-maquina", "flexao"] },
+  { label: "supino inclinado", ids: ["supino-inclinado", "supino-inclinado-maquina"] },
   { label: "supino declinado / paralelas para peito", ids: ["supino-declinado", "dips-peito"] },
   { label: "crucifixo", ids: ["crucifixo", "peck-deck", "crossover"] },
   { label: "puxada vertical", ids: ["puxada", "puxada-neutra", "puxada-aberta-supinada", "barra-fixa"] },

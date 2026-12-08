@@ -106,6 +106,15 @@
         { pelvis: [33, 66], torso: -92, armN: { to: [37, 44], bend: -1 }, armF: { to: [35, 45], bend: -1 }, legN: { to: [64, 95], bend: 1, foot: -60 }, legF: { to: [62, 95], bend: 1, foot: -60 } }
       ]
     },
+    "supino-inclinado-maquina": {
+      focus: ["torso", "arms"],
+      props: [{ type: "seat", x: 30, w: 22, y: 72 }, { type: "backline", from: [35, 73], to: [19, 30] }],
+      lever: { pivot: [8, 14] },
+      poses: [
+        { pelvis: [41, 70], torso: -112, head: 6, armN: { to: [43, 47], bend: -1 }, armF: { to: [42, 48], bend: -1 }, legN: { to: [66, 99], bend: 1, foot: 0 }, legF: { to: [64, 99], bend: 1, foot: 0 } },
+        { pelvis: [41, 70], torso: -112, head: 6, armN: { to: [55, 28], bend: 1 }, armF: { to: [54, 29], bend: 1 }, legN: { to: [66, 99], bend: 1, foot: 0 }, legF: { to: [64, 99], bend: 1, foot: 0 } }
+      ]
+    },
     "peck-deck": {
       focus: ["torso"],
       view: "frente",
@@ -216,6 +225,7 @@
       }
       if (prop.type === "step") return `<rect class="fig-prop-fill" x="${prop.x}" y="${100 - prop.h}" width="${prop.w}" height="${prop.h}" rx="1.5"/>`;
       if (prop.type === "backrest") return `<g class="fig-prop"><rect class="fig-prop-fill" x="${prop.x}" y="${prop.top}" width="${prop.w}" height="${prop.seat - prop.top}" rx="3"/><rect x="${prop.x - 4}" y="${prop.seat}" width="${prop.w + 8}" height="3.5" rx="1.5"/><line x1="${prop.x + prop.w / 2}" y1="${prop.seat}" x2="${prop.x + prop.w / 2}" y2="100"/></g>`;
+      if (prop.type === "backline") return `<g class="fig-prop"><line x1="${prop.from[0]}" y1="${prop.from[1]}" x2="${prop.to[0]}" y2="${prop.to[1]}" style="stroke-width:5"/></g>`;
       if (prop.type === "seat") return `<g class="fig-prop"><rect x="${prop.x}" y="${prop.y}" width="${prop.w}" height="3.5" rx="1.5"/><line x1="${prop.x + prop.w / 2}" y1="${prop.y}" x2="${prop.x + prop.w / 2}" y2="100"/><line x1="${prop.x}" y1="100" x2="${prop.x + prop.w}" y2="100"/></g>`;
       if (prop.type === "pad") return `<g class="fig-prop"><rect x="${prop.x}" y="${prop.y}" width="4" height="${prop.h}" rx="2"/><line x1="${prop.x + 4}" y1="${prop.y + prop.h / 2}" x2="${prop.x + 9}" y2="${prop.y + prop.h / 2}"/><line x1="${prop.x + 9}" y1="${prop.y + prop.h / 2}" x2="${prop.x + 9}" y2="100"/></g>`;
       if (prop.type === "footplate") return `<g class="fig-prop"><line x1="${prop.x - 2}" y1="${prop.y}" x2="${prop.x + 8}" y2="${prop.y - 9}"/></g>`;
@@ -285,7 +295,9 @@
     }
     (spec.props || []).forEach(prop => {
       if (prop.type === "chair") top = Math.min(top, prop.seat - 26);
+      if (prop.type === "backline") top = Math.min(top, prop.to[1]);
     });
+    if (spec.lever) top = Math.min(top, spec.lever.pivot[1] - 12);
     const y = Math.max(-6, Math.floor(top - 10));
     const height = Math.max(56, 106 - y);
     boxCache[id] = { y: 106 - height, height };
