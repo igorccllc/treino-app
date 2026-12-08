@@ -186,11 +186,7 @@ function renderWorkout() {
     updateProgress();
     return;
   }
-  const repeated = redundancies(selectedExercises.map(exercise => exercise.id));
-  const repeatedNote = repeated.length
-    ? `<p class="redundancy-note"><strong>Exercícios repetidos nesta ficha.</strong> ${escapeHtml(redundancyText(repeated))}. Trabalham o mesmo músculo do mesmo jeito; normalmente um de cada basta. <button class="text-button" type="button" data-open-picker>Ajustar</button></p>`
-    : "";
-  listEl.innerHTML = repeatedNote + selectedExercises.map((exercise, exerciseIndex) => {
+  listEl.innerHTML = suggestionsHtml(workout, selectedExercises.map(exercise => exercise.id)) + selectedExercises.map((exercise, exerciseIndex) => {
     const currentSets = setTotal(exercise);
     const rows = Array.from({ length: currentSets }, (_, index) => {
       const set = getSet(exercise.id, index);
@@ -311,6 +307,109 @@ function redundancyText(groups) {
   return groups.map(group => `${listNames(group.ids)} (${group.label})`).join("; ");
 }
 
+/*
+ * Sugestões da ficha: troca para exercícios repetidos e músculos que a
+ * ficha costuma cobrir mas ficaram de fora.
+ *
+ * "Costuma cobrir" = alvos dos exercícios padrão (não opcionais) dos grupos
+ * da ficha. Assim o Treino C espera quadríceps, posteriores e panturrilha;
+ * o Treino Casa, o corpo inteiro. As sugestões nunca propõem um exercício
+ * que repetiria outro já escolhido, e preferem os padrão do catálogo.
+ */
+const targetNames = {
+  chest: "peitoral", back: "costas", quads: "quadríceps", hamstrings: "posteriores e glúteos",
+  calves: "panturrilhas", shoulders: "ombros", "rear-shoulders": "parte de trás do ombro",
+  biceps: "bíceps", triceps: "tríceps", core: "abdômen", "lower-core": "abdômen inferior"
+};
+const hiddenSuggestionsKey = "rep-suggestions-hidden-v1";
+let hiddenSuggestions = {};
+try {
+  hiddenSuggestions = JSON.parse(localStorage.getItem(hiddenSuggestionsKey) || "{}") || {};
+} catch (error) {
+  hiddenSuggestions = {};
+}
+
+function patternIndex(id) {
+  return (self.REP_PATTERNS || []).findIndex(pattern => pattern.ids.includes(id));
+}
+
+function suggestionsFor(workout, selectedIds) {
+  const catalog = exerciseCatalogForWorkout(workout);
+  const order = new Map(catalog.map((exercise, index) => [exercise.id, index]));
+  const byId = new Map(catalog.map(exercise => [exercise.id, exercise]));
+  const taken = new Set(selectedIds);
+  const usedPatterns = new Set(selectedIds.map(patternIndex).filter(index => index >= 0));
+  const ranked = [...catalog].sort((a, b) => Number(Boolean(a.optional)) - Number(Boolean(b.optional)));
+  const pick = test => {
+    const found = ranked.find(exercise => !taken.has(exercise.id) && !usedPatterns.has(patternIndex(exercise.id)) && test(exercise));
+    if (found) {
+      taken.add(found.id);
+      const index = patternIndex(found.id);
+      if (index >= 0) usedPatterns.add(index);
+    }
+    return found;
+  };
+  const items = [];
+  redundancies(selectedIds).forEach(group => {
+    const ids = [...group.ids].sort((a, b) => order.get(a) - order.get(b));
+    const drop = byId.get(ids[ids.length - 1]);
+    const alt = pick(exercise => exercise.target === drop.target) || pick(exercise => exercise.groupId === drop.groupId);
+    items.push({ kind: "swap", ids, label: group.label, drop, alt });
+  });
+  const covered = new Set(selectedIds.map(id => byId.get(id)?.target));
+  const expected = [...new Set(catalog.filter(exercise => !exercise.optional).map(exercise => exercise.target))];
+  expected.filter(target => !covered.has(target)).forEach(target => {
+    const alt = pick(exercise => exercise.target === target);
+    if (alt) items.push({ kind: "add", target, alt });
+  });
+  return items;
+}
+
+function selectionSignature(ids) {
+  return [...ids].sort().join(",");
+}
+
+function suggestionsHtml(workout, selectedIds) {
+  const items = suggestionsFor(workout, selectedIds);
+  if (!items.length || hiddenSuggestions[workout.id] === selectionSignature(selectedIds)) return "";
+  const rows = items.map(item => {
+    if (item.kind === "swap") {
+      const action = item.alt
+        ? ` Que tal trocar <b>${escapeHtml(item.drop.name)}</b> por <b>${escapeHtml(item.alt.name)}</b> (${escapeHtml(item.alt.targetLabel)})? <button class="text-button" type="button" data-suggest-swap="${item.drop.id}" data-suggest-with="${item.alt.id}">Trocar</button>`
+        : ` Considere ficar com um só. <button class="text-button" type="button" data-open-picker>Ajustar</button>`;
+      return `<li><span class="suggestion-tag">Repetido</span>${escapeHtml(listNames(item.ids))} fazem o mesmo movimento (${escapeHtml(item.label)}).${action}</li>`;
+    }
+    return `<li><span class="suggestion-tag missing">Faltando</span>Nenhum exercício de <b>${escapeHtml(targetNames[item.target] || item.target)}</b>. Sugestão: <b>${escapeHtml(item.alt.name)}</b>. <button class="text-button" type="button" data-suggest-add="${item.alt.id}">Adicionar</button></li>`;
+  }).join("");
+  return `<section class="redundancy-note suggestions" aria-label="Sugestões para esta ficha">
+    <div class="suggestions-head"><strong>Sugestões para esta ficha</strong><button class="text-button" type="button" data-suggest-hide>Ocultar</button></div>
+    <ul>${rows}</ul>
+  </section>`;
+}
+
+function applySuggestion(button) {
+  const workout = trainingPlans.find(item => item.id === activeWorkout) || trainingPlans[0];
+  let ids = getSelectedExerciseIds(workout);
+  let message;
+  if (button.dataset.suggestSwap) {
+    ids = ids.map(id => id === button.dataset.suggestSwap ? button.dataset.suggestWith : id);
+    message = `Trocado por ${exerciseName(button.dataset.suggestWith)}`;
+  } else if (button.dataset.suggestAdd) {
+    ids = [...ids, button.dataset.suggestAdd];
+    message = `${exerciseName(button.dataset.suggestAdd)} adicionado`;
+  } else {
+    hiddenSuggestions[workout.id] = selectionSignature(ids);
+    localStorage.setItem(hiddenSuggestionsKey, JSON.stringify(hiddenSuggestions));
+    renderWorkout();
+    showToast("Sugestões ocultas até você mudar a ficha");
+    return;
+  }
+  exerciseSelections[workout.id] = ids;
+  localStorage.setItem(selectionKey, JSON.stringify(exerciseSelections));
+  renderWorkout();
+  showToast(message);
+}
+
 function updatePickerWarnings(checked) {
   const groups = redundancies(checked);
   const byId = new Map();
@@ -323,11 +422,16 @@ function updatePickerWarnings(checked) {
     warn.textContent = others ? `Mesmo movimento que ${listNames(others)}` : "";
     card.classList.toggle("redundant", Boolean(others));
   });
+  const workout = trainingPlans.find(item => item.id === activeWorkout) || trainingPlans[0];
+  const missing = checked.length
+    ? suggestionsFor(workout, checked).filter(item => item.kind === "add").map(item => targetNames[item.target] || item.target)
+    : [];
+  const parts = [];
+  if (groups.length) parts.push(`<strong>Exercícios repetidos.</strong> ${escapeHtml(redundancyText(groups))}. Trabalham o mesmo músculo do mesmo jeito; normalmente um de cada basta.`);
+  if (missing.length) parts.push(`<strong>Faltando:</strong> ${escapeHtml(missing.join(", "))}.`);
   const note = document.querySelector("#pickerWarning");
-  note.hidden = !groups.length;
-  note.innerHTML = groups.length
-    ? `<strong>Exercícios repetidos.</strong> ${escapeHtml(redundancyText(groups))}. Trabalham o mesmo músculo do mesmo jeito; normalmente um de cada basta.`
-    : "";
+  note.hidden = !parts.length;
+  note.innerHTML = parts.join(" ");
 }
 
 function openExercisePicker() {
@@ -364,6 +468,11 @@ tabsEl.addEventListener("click", event => {
 });
 
 listEl.addEventListener("click", event => {
+  const suggestion = event.target.closest("[data-suggest-swap], [data-suggest-add], [data-suggest-hide]");
+  if (suggestion) {
+    applySuggestion(suggestion);
+    return;
+  }
   if (event.target.closest("[data-open-picker]")) {
     openExercisePicker();
     return;
