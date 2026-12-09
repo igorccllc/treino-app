@@ -353,7 +353,8 @@ function suggestionsFor(workout, selectedIds) {
   redundancies(selectedIds).forEach(group => {
     const ids = [...group.ids].sort((a, b) => order.get(a) - order.get(b));
     const drop = byId.get(ids[ids.length - 1]);
-    const alt = pick(exercise => exercise.target === drop.target) || pick(exercise => exercise.groupId === drop.groupId);
+    // Só troca por algo do mesmo músculo; sem opção, sugere ficar com um só.
+    const alt = pick(exercise => exercise.target === drop.target);
     items.push({ kind: "swap", ids, label: group.label, drop, alt });
   });
   const covered = new Set(selectedIds.map(id => byId.get(id)?.target));
