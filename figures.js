@@ -97,6 +97,15 @@
         { pelvis: [53, 78], torso: -14, armN: { to: [82, 100], bend: 1 }, armF: { to: [80, 100], bend: 1 }, legN: { to: [14, 99], bend: 1, foot: 160 }, legF: { to: [60, 94], bend: 1, foot: 150 } }
       ]
     },
+    "remada-media-polia": {
+      focus: ["torso", "arms"],
+      cable: { from: [104, 50] },
+      props: [{ type: "seat", x: 18, w: 26, y: 72 }, { type: "footplate", x: 62, y: 95 }],
+      poses: [
+        { pelvis: [30, 70], torso: -84, armN: { to: [62, 50], bend: -1 }, armF: { to: [61, 51], bend: -1 }, legN: { to: [64, 90], bend: 1, foot: -60 }, legF: { to: [62, 90], bend: 1, foot: -60 } },
+        { pelvis: [30, 70], torso: -92, armN: { to: [33, 50], bend: -1 }, armF: { to: [32, 51], bend: -1 }, legN: { to: [64, 90], bend: 1, foot: -60 }, legF: { to: [62, 90], bend: 1, foot: -60 } }
+      ]
+    },
     "remada-articulada": {
       focus: ["torso", "arms"],
       props: [{ type: "seat", x: 20, w: 24, y: 70 }, { type: "pad", x: 40, y: 36, h: 20 }, { type: "footplate", x: 62, y: 98 }],
@@ -317,6 +326,12 @@
         handle = `<g class="fig-prop"><line x1="${fmt(midX)}" y1="-20" x2="${fmt(midX)}" y2="${fmt(apex)}"/>`
           + line([midX - 4, midY + 1], [midX + 4, midY + 1], "") + line([midX - 4, midY + 1], [midX, apex], "") + line([midX + 4, midY + 1], [midX, apex], "") + "</g>";
       }
+    }
+    // Polia na frente: cabo da roldana até a mão.
+    if (spec.cable) {
+      const hand = points.segments.N.hand, c = spec.cable.from;
+      handle += `<g class="fig-prop"><line x1="${c[0] + 4}" y1="${c[1] - 10}" x2="${c[0] + 4}" y2="100"/><circle cx="${c[0]}" cy="${c[1]}" r="3.5" class="fig-plate"/>`
+        + line(c, hand, "") + "</g>";
     }
     return lever + handle + figureSvg(points, spec.focus);
   }
