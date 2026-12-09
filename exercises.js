@@ -44,7 +44,8 @@ self.REP_WORKOUT_PLAN = [
     { id: "puxada-neutra", name: "Puxada com pegada neutra", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 3, optional: true, noVisual: true, tips: ["Segure o triângulo ou as manoplas com as palmas voltadas entre si.", "Puxe em direção à parte alta do peito.", "Estenda os braços controlando a subida dos ombros."] },
     { id: "puxada-aberta-supinada", name: "Puxada aberta supinada", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 4, optional: true, noVisual: true, tips: ["Segure a barra aberta com as palmas voltadas para você.", "Puxe em direção à parte alta do peito, cotovelos para baixo.", "Suba controlando sem encolher os ombros."] },
     { id: "remada-articulada-neutra-unilateral", name: "Remada articulada neutra unilateral", detail: "Dorsais • Romboides", target: "back", targetLabel: "dorsais", sets: 3, optional: true, noVisual: true, tips: ["Apoie o peito e segure a manopla com pegada neutra.", "Puxe um braço por vez levando o cotovelo para trás do tronco.", "Retorne devagar sem girar o tronco."] },
-    { id: "remada-articulada", name: "Remada sentada articulada (máquina de anilhas)", detail: "Dorsais • Trapézio • Romboides • Bíceps", target: "back", targetLabel: "dorsais e meio das costas", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para o peito encostar no apoio e as manoplas ficarem na altura do peito.", "Puxe as manoplas levando os cotovelos para trás e juntando as escápulas.", "Volte devagar até esticar os braços, sem tirar o peito do apoio."] }
+    { id: "remada-articulada", name: "Remada sentada articulada (máquina de anilhas)", detail: "Dorsais • Trapézio • Romboides • Bíceps", target: "back", targetLabel: "dorsais e meio das costas", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para o peito encostar no apoio e as manoplas ficarem na altura do peito.", "Puxe as manoplas levando os cotovelos para trás e juntando as escápulas.", "Volte devagar até esticar os braços, sem tirar o peito do apoio."] },
+    { id: "remada-media-polia", name: "Remada média na polia", detail: "Romboides • Trapézio médio • Dorsais", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, noVisual: true, tips: ["Sente com a coluna neutra, peito aberto e pés firmes no apoio.", "Puxe o cabo na altura do meio do tronco, levando os cotovelos para trás.", "Aproxime as escápulas no fim e volte sem embalar o tronco."] }
   ]},
   { id: "pernas", label: "Pernas", icon: "⟋", code: "Treino C", exercises: [
     { id: "agachamento", name: "Agachamento livre", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps", sets: 4, tips: ["Mantenha os pés firmes e o abdômen ativo.", "Desça com joelhos acompanhando a ponta dos pés.", "Suba empurrando o chão, sem curvar a coluna."] },
@@ -141,7 +142,7 @@ self.REP_PATTERNS = [
   { label: "supino declinado / paralelas para peito", ids: ["supino-declinado", "dips-peito"] },
   { label: "crucifixo", ids: ["crucifixo", "peck-deck", "crossover"] },
   { label: "puxada vertical", ids: ["puxada", "puxada-neutra", "puxada-aberta-supinada", "barra-fixa"] },
-  { label: "remada com os dois braços", ids: ["remada", "remada-articulada", "remada-t"] },
+  { label: "remada com os dois braços", ids: ["remada", "remada-media-polia", "remada-articulada", "remada-t"] },
   { label: "remada unilateral", ids: ["serrote", "remada-articulada-neutra-unilateral"] },
   { label: "extensão de lombar", ids: ["hiperextensao", "superman"] },
   { label: "agachamento", ids: ["agachamento", "agachamento-smith", "agachamento-livre-corpo"] },
@@ -167,7 +168,6 @@ self.REP_PATTERNS = [
  * deles marcado passa para o substituto; o histórico mantém o nome antigo.
  */
 self.REP_RETIRED = {
-  "remada-media-polia": { name: "Remada média na polia", replacedBy: "remada" },
   "remada-maquina": { name: "Remada na máquina", replacedBy: "remada-articulada" }
 };
 
