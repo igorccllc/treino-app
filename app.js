@@ -77,6 +77,28 @@ function cleanWeight(value) {
 }
 let exerciseSelections = JSON.parse(localStorage.getItem(selectionKey) || "{}") || {};
 const legacySelections = JSON.parse(localStorage.getItem(legacySelectionKey) || "{}") || {};
+
+/* Exercício que saiu do catálogo vira o substituto na seleção e nas notas. */
+(function migrateRetired() {
+  const retired = self.REP_RETIRED || {};
+  let changed = false;
+  Object.keys(exerciseSelections).forEach(workoutId => {
+    const ids = exerciseSelections[workoutId];
+    if (!Array.isArray(ids) || !ids.some(id => retired[id])) return;
+    exerciseSelections[workoutId] = [...new Set(ids.map(id => retired[id] ? retired[id].replacedBy : id))];
+    changed = true;
+  });
+  if (changed) localStorage.setItem(selectionKey, JSON.stringify(exerciseSelections));
+  let notesChanged = false;
+  Object.keys(retired).forEach(id => {
+    if (!exerciseNotes[id]) return;
+    const target = retired[id].replacedBy;
+    exerciseNotes[target] = exerciseNotes[target] ? `${exerciseNotes[target]}\n${exerciseNotes[id]}` : exerciseNotes[id];
+    delete exerciseNotes[id];
+    notesChanged = true;
+  });
+  if (notesChanged) saveNotes(true);
+})();
 const legacyActiveMuscle = localStorage.getItem("rep-active-muscle");
 let activeWorkout = localStorage.getItem(activeWorkoutKey)
   || trainingPlans.find(plan => plan.groups.includes(legacyActiveMuscle))?.id
@@ -273,7 +295,8 @@ function refreshDay() {
 }
 
 function findExercise(id) {
-  return workoutPlan.flatMap(group => group.exercises).find(exercise => exercise.id === id);
+  return workoutPlan.flatMap(group => group.exercises).find(exercise => exercise.id === id)
+    || (self.REP_RETIRED && self.REP_RETIRED[id] ? { id, name: self.REP_RETIRED[id].name, retired: true } : undefined);
 }
 
 function updatePickerCount() {
