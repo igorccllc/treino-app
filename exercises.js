@@ -41,12 +41,10 @@ self.REP_WORKOUT_PLAN = [
     { id: "barra-fixa", name: "Barra fixa", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 3, optional: true, tips: ["Comece com os ombros encaixados.", "Puxe o peito em direção à barra.", "Desça de forma controlada até estender os braços."] },
     { id: "remada-t", name: "Remada T", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, tips: ["Mantenha o tronco estável.", "Puxe a carga em direção ao peito.", "Aproxime as escápulas sem encolher os ombros."] },
     { id: "hiperextensao", name: "Hiperextensão lombar", detail: "Lombar • Glúteos", target: "back", targetLabel: "lombar", sets: 3, optional: true, tips: ["Apoie o quadril no banco.", "Desça mantendo a coluna neutra.", "Suba até alinhar o tronco, sem hiperestender."] },
-    { id: "puxada-neutra", name: "Puxada com pegada neutra", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 3, optional: true, visualId: "puxada", tips: ["Segure o triângulo ou as manoplas com as palmas voltadas entre si.", "Puxe em direção à parte alta do peito.", "Estenda os braços controlando a subida dos ombros."] },
-    { id: "remada-maquina", name: "Remada na máquina", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, visualId: "remada", tips: ["Ajuste o apoio para manter o peito estável.", "Puxe as manoplas aproximando as escápulas.", "Retorne sem arredondar a coluna."] },
-    { id: "puxada-aberta-supinada", name: "Puxada aberta supinada", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 4, optional: true, visualId: "puxada", tips: ["Segure a barra aberta com as palmas voltadas para você.", "Puxe em direção à parte alta do peito, cotovelos para baixo.", "Suba controlando sem encolher os ombros."] },
-    { id: "remada-articulada-neutra-unilateral", name: "Remada articulada neutra unilateral", detail: "Dorsais • Romboides", target: "back", targetLabel: "dorsais", sets: 3, optional: true, visualId: "remada", tips: ["Apoie o peito e segure a manopla com pegada neutra.", "Puxe um braço por vez levando o cotovelo para trás do tronco.", "Retorne devagar sem girar o tronco."] },
-    { id: "remada-articulada", name: "Remada sentada articulada (máquina de anilhas)", detail: "Dorsais • Trapézio • Romboides • Bíceps", target: "back", targetLabel: "dorsais e meio das costas", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para o peito encostar no apoio e as manoplas ficarem na altura do peito.", "Puxe as manoplas levando os cotovelos para trás e juntando as escápulas.", "Volte devagar até esticar os braços, sem tirar o peito do apoio."] },
-    { id: "remada-media-polia", name: "Remada média na polia", detail: "Dorsais • Romboides", target: "back", targetLabel: "meio das costas", sets: 3, optional: true, visualId: "remada", tips: ["Sente com a coluna neutra e o peito aberto.", "Puxe o cabo na altura do meio do tronco.", "Aproxime as escápulas e volte sem embalar."] }
+    { id: "puxada-neutra", name: "Puxada com pegada neutra", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 3, optional: true, noVisual: true, tips: ["Segure o triângulo ou as manoplas com as palmas voltadas entre si.", "Puxe em direção à parte alta do peito.", "Estenda os braços controlando a subida dos ombros."] },
+    { id: "puxada-aberta-supinada", name: "Puxada aberta supinada", detail: "Dorsais • Bíceps", target: "back", targetLabel: "dorsais", sets: 4, optional: true, noVisual: true, tips: ["Segure a barra aberta com as palmas voltadas para você.", "Puxe em direção à parte alta do peito, cotovelos para baixo.", "Suba controlando sem encolher os ombros."] },
+    { id: "remada-articulada-neutra-unilateral", name: "Remada articulada neutra unilateral", detail: "Dorsais • Romboides", target: "back", targetLabel: "dorsais", sets: 3, optional: true, noVisual: true, tips: ["Apoie o peito e segure a manopla com pegada neutra.", "Puxe um braço por vez levando o cotovelo para trás do tronco.", "Retorne devagar sem girar o tronco."] },
+    { id: "remada-articulada", name: "Remada sentada articulada (máquina de anilhas)", detail: "Dorsais • Trapézio • Romboides • Bíceps", target: "back", targetLabel: "dorsais e meio das costas", sets: 3, optional: true, noVisual: true, tips: ["Ajuste o banco para o peito encostar no apoio e as manoplas ficarem na altura do peito.", "Puxe as manoplas levando os cotovelos para trás e juntando as escápulas.", "Volte devagar até esticar os braços, sem tirar o peito do apoio."] }
   ]},
   { id: "pernas", label: "Pernas", icon: "⟋", code: "Treino C", exercises: [
     { id: "agachamento", name: "Agachamento livre", detail: "Quadríceps • Glúteos", target: "quads", targetLabel: "quadríceps", sets: 4, tips: ["Mantenha os pés firmes e o abdômen ativo.", "Desça com joelhos acompanhando a ponta dos pés.", "Suba empurrando o chão, sem curvar a coluna."] },
@@ -143,7 +141,7 @@ self.REP_PATTERNS = [
   { label: "supino declinado / paralelas para peito", ids: ["supino-declinado", "dips-peito"] },
   { label: "crucifixo", ids: ["crucifixo", "peck-deck", "crossover"] },
   { label: "puxada vertical", ids: ["puxada", "puxada-neutra", "puxada-aberta-supinada", "barra-fixa"] },
-  { label: "remada com os dois braços", ids: ["remada", "remada-maquina", "remada-media-polia", "remada-articulada", "remada-t"] },
+  { label: "remada com os dois braços", ids: ["remada", "remada-articulada", "remada-t"] },
   { label: "remada unilateral", ids: ["serrote", "remada-articulada-neutra-unilateral"] },
   { label: "extensão de lombar", ids: ["hiperextensao", "superman"] },
   { label: "agachamento", ids: ["agachamento", "agachamento-smith", "agachamento-livre-corpo"] },
@@ -163,6 +161,15 @@ self.REP_PATTERNS = [
   { label: "abdominal", ids: ["abdominal-cabo", "decline-crunch"] },
   { label: "rotação de tronco", ids: ["bicicleta", "russian-twist"] }
 ];
+
+/*
+ * Exercícios que saíram do catálogo por repetirem outro. Quem já tinha um
+ * deles marcado passa para o substituto; o histórico mantém o nome antigo.
+ */
+self.REP_RETIRED = {
+  "remada-media-polia": { name: "Remada média na polia", replacedBy: "remada" },
+  "remada-maquina": { name: "Remada na máquina", replacedBy: "remada-articulada" }
+};
 
 // Derivado do catálogo: consumido pelo service worker para montar a lista
 // de assets e pelo app para busca por id.

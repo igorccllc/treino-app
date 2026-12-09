@@ -77,6 +77,28 @@ function cleanWeight(value) {
 }
 let exerciseSelections = JSON.parse(localStorage.getItem(selectionKey) || "{}") || {};
 const legacySelections = JSON.parse(localStorage.getItem(legacySelectionKey) || "{}") || {};
+
+/* Exercício que saiu do catálogo vira o substituto na seleção e nas notas. */
+(function migrateRetired() {
+  const retired = self.REP_RETIRED || {};
+  let changed = false;
+  Object.keys(exerciseSelections).forEach(workoutId => {
+    const ids = exerciseSelections[workoutId];
+    if (!Array.isArray(ids) || !ids.some(id => retired[id])) return;
+    exerciseSelections[workoutId] = [...new Set(ids.map(id => retired[id] ? retired[id].replacedBy : id))];
+    changed = true;
+  });
+  if (changed) localStorage.setItem(selectionKey, JSON.stringify(exerciseSelections));
+  let notesChanged = false;
+  Object.keys(retired).forEach(id => {
+    if (!exerciseNotes[id]) return;
+    const target = retired[id].replacedBy;
+    exerciseNotes[target] = exerciseNotes[target] ? `${exerciseNotes[target]}\n${exerciseNotes[id]}` : exerciseNotes[id];
+    delete exerciseNotes[id];
+    notesChanged = true;
+  });
+  if (notesChanged) saveNotes(true);
+})();
 const legacyActiveMuscle = localStorage.getItem("rep-active-muscle");
 let activeWorkout = localStorage.getItem(activeWorkoutKey)
   || trainingPlans.find(plan => plan.groups.includes(legacyActiveMuscle))?.id
@@ -273,7 +295,8 @@ function refreshDay() {
 }
 
 function findExercise(id) {
-  return workoutPlan.flatMap(group => group.exercises).find(exercise => exercise.id === id);
+  return workoutPlan.flatMap(group => group.exercises).find(exercise => exercise.id === id)
+    || (self.REP_RETIRED && self.REP_RETIRED[id] ? { id, name: self.REP_RETIRED[id].name, retired: true } : undefined);
 }
 
 function updatePickerCount() {
@@ -448,8 +471,8 @@ function openExercisePicker() {
       <div class="picker-group-grid">
         ${group.exercises.map(exercise => `
           <label class="picker-card">
-            <input type="checkbox" value="${exercise.id}" ${selected.has(exercise.id) ? "checked" : ""}>
-            ${exercise.noVisual ? (RepFigures.has(exercise.id) ? `<div class="picker-noimg picker-figure">${RepFigures.staticSvg(exercise.id, "", 1)}</div>` : `<div class="picker-noimg" aria-hidden="true">▶</div>`) : `<img src="./exercises/${exercise.visualId || exercise.id}-0.jpg" alt="">`}
+            <input type="checkbox" value="${exercise.id}" aria-label="${exercise.name}" ${selected.has(exercise.id) ? "checked" : ""}>
+            <button class="picker-thumb" type="button" data-picker-motion="${exercise.id}" aria-label="Ver movimento de ${exercise.name}">${exercise.noVisual ? (RepFigures.has(exercise.id) ? `<div class="picker-noimg picker-figure">${RepFigures.staticSvg(exercise.id, "", 1)}</div>` : `<div class="picker-noimg"></div>`) : `<img src="./exercises/${exercise.visualId || exercise.id}-0.jpg" alt="">`}<i aria-hidden="true">▶</i></button>
             <span><strong>${exercise.name}</strong><small>${exercise.detail}</small><em class="picker-warn" hidden></em></span>
             <i aria-hidden="true">✓</i>
           </label>`).join("")}
@@ -680,6 +703,13 @@ document.querySelector('#continueWorkout').addEventListener('click', () => {
   pending.closest('.set-row').querySelector('input').focus({ preventScroll: true });
 });
 document.querySelector("#exercisePickerList").addEventListener("change", updatePickerCount);
+/* A miniatura abre o "Ver movimento" sem marcar o exercício. */
+document.querySelector("#exercisePickerList").addEventListener("click", event => {
+  const thumb = event.target.closest("[data-picker-motion]");
+  if (!thumb) return;
+  event.preventDefault();
+  openMotion(thumb.dataset.pickerMotion);
+});
 document.querySelector("#pickerAll").addEventListener("click", () => {
   document.querySelectorAll('#exercisePickerList input[type="checkbox"]').forEach(input => { input.checked = true; });
   updatePickerCount();

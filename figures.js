@@ -106,6 +106,34 @@
         { pelvis: [33, 66], torso: -92, armN: { to: [37, 44], bend: -1 }, armF: { to: [35, 45], bend: -1 }, legN: { to: [64, 95], bend: 1, foot: -60 }, legF: { to: [62, 95], bend: 1, foot: -60 } }
       ]
     },
+    "remada-articulada-neutra-unilateral": {
+      focus: ["torso", "arms"],
+      props: [{ type: "seat", x: 20, w: 24, y: 70 }, { type: "pad", x: 40, y: 36, h: 20 }, { type: "footplate", x: 62, y: 98 }],
+      lever: { pivot: [76, 96] },
+      poses: [
+        { pelvis: [33, 66], torso: -86, armN: { to: [64, 42], bend: -1 }, armF: { to: [44, 50], bend: -1 }, legN: { to: [64, 95], bend: 1, foot: -60 }, legF: { to: [62, 95], bend: 1, foot: -60 } },
+        { pelvis: [33, 66], torso: -92, armN: { to: [37, 44], bend: -1 }, armF: { to: [44, 50], bend: -1 }, legN: { to: [64, 95], bend: 1, foot: -60 }, legF: { to: [62, 95], bend: 1, foot: -60 } }
+      ]
+    },
+    "puxada-aberta-supinada": {
+      focus: ["torso", "arms"],
+      view: "frente",
+      handle: "bar",
+      props: [{ type: "seat", x: 46, w: 28, y: 70 }],
+      poses: [
+        { pelvis: [60, 70], torso: -90, spread: { sh: 9, hip: 6 }, armN: { to: [88, 16], bend: -1 }, armF: { to: [32, 16], bend: 1 }, legN: { to: [75, 99], bend: 1, foot: 10 }, legF: { to: [45, 99], bend: -1, foot: 170 } },
+        { pelvis: [60, 70], torso: -90, spread: { sh: 9, hip: 6 }, armN: { to: [86, 40], bend: -1 }, armF: { to: [34, 40], bend: 1 }, legN: { to: [75, 99], bend: 1, foot: 10 }, legF: { to: [45, 99], bend: -1, foot: 170 } }
+      ]
+    },
+    "puxada-neutra": {
+      focus: ["torso", "arms"],
+      handle: "triangle",
+      props: [{ type: "seat", x: 26, w: 26, y: 72 }],
+      poses: [
+        { pelvis: [40, 70], torso: -100, armN: { to: [50, 14], bend: -1 }, armF: { to: [49, 15], bend: -1 }, legN: { to: [66, 99], bend: 1, foot: 0 }, legF: { to: [64, 99], bend: 1, foot: 0 } },
+        { pelvis: [40, 70], torso: -100, armN: { to: [49, 39], bend: -1 }, armF: { to: [48, 40], bend: -1 }, legN: { to: [66, 99], bend: 1, foot: 0 }, legF: { to: [64, 99], bend: 1, foot: 0 } }
+      ]
+    },
     "supino-inclinado-maquina": {
       focus: ["torso", "arms"],
       props: [{ type: "seat", x: 30, w: 22, y: 72 }, { type: "backline", from: [35, 73], to: [19, 30] }],
@@ -275,7 +303,22 @@
       lever = `<g class="fig-prop"><line x1="${p[0]}" y1="${p[1]}" x2="${fmt(hand[0])}" y2="${fmt(hand[1])}"/>`
         + `<circle cx="${p[0]}" cy="${p[1] - 6}" r="6" class="fig-plate"/></g>`;
     }
-    return lever + figureSvg(points, spec.focus);
+    // Puxada: barra (ou triângulo) entre as mãos, presa a um cabo que sobe.
+    let handle = "";
+    if (spec.handle) {
+      const n = points.segments.N.hand, f = points.segments.F.hand;
+      const midX = (n[0] + f[0]) / 2, midY = (n[1] + f[1]) / 2;
+      if (spec.handle === "bar") {
+        handle = `<g class="fig-prop"><line x1="${fmt(midX)}" y1="-20" x2="${fmt(midX)}" y2="${fmt(midY)}"/>`
+          + `<line x1="${fmt(f[0] - 7)}" y1="${fmt(f[1])}" x2="${fmt(n[0] + 7)}" y2="${fmt(n[1])}" style="stroke-width:3"/></g>`;
+      } else {
+        // Triângulo de pegada neutra visto de lado: base curta na altura das mãos.
+        const apex = midY - 9;
+        handle = `<g class="fig-prop"><line x1="${fmt(midX)}" y1="-20" x2="${fmt(midX)}" y2="${fmt(apex)}"/>`
+          + line([midX - 4, midY + 1], [midX + 4, midY + 1], "") + line([midX - 4, midY + 1], [midX, apex], "") + line([midX + 4, midY + 1], [midX, apex], "") + "</g>";
+      }
+    }
+    return lever + handle + figureSvg(points, spec.focus);
   }
 
   /*
@@ -298,6 +341,7 @@
       if (prop.type === "backline") top = Math.min(top, prop.to[1]);
     });
     if (spec.lever) top = Math.min(top, spec.lever.pivot[1] - 12);
+    if (spec.handle) top = -6;
     const y = Math.max(-6, Math.floor(top - 10));
     const height = Math.max(56, 106 - y);
     boxCache[id] = { y: 106 - height, height };
