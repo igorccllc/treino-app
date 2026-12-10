@@ -143,6 +143,50 @@
         { pelvis: [40, 70], torso: -100, armN: { to: [49, 39], bend: -1 }, armF: { to: [48, 40], bend: -1 }, legN: { to: [66, 99], bend: 1, foot: 0 }, legF: { to: [64, 99], bend: 1, foot: 0 } }
       ]
     },
+    "desenvolvimento-maquina": {
+      focus: ["arms"],
+      props: [{ type: "seat", x: 26, w: 24, y: 72 }, { type: "backline", from: [32, 73], to: [32, 26] }],
+      lever: { pivot: [8, 56] },
+      poses: [
+        { pelvis: [38, 70], torso: -90, armN: { to: [46, 41], bend: -1 }, armF: { to: [45, 42], bend: -1 }, legN: { to: [64, 99], bend: 1, foot: 0 }, legF: { to: [62, 99], bend: 1, foot: 0 } },
+        { pelvis: [38, 70], torso: -90, armN: { to: [43, 14], bend: -1 }, armF: { to: [42, 15], bend: -1 }, legN: { to: [64, 99], bend: 1, foot: 0 }, legF: { to: [62, 99], bend: 1, foot: 0 } }
+      ]
+    },
+    "elevacao-lateral-polia": {
+      focus: ["arms"],
+      view: "frente",
+      cable: { from: [30, 94] },
+      poses: [
+        { pelvis: [60, 57], torso: -90, spread: { sh: 8, hip: 5 }, armN: { a: [96, 92] }, armF: { a: [100, 60] }, legN: { to: [66, 100], bend: -1, foot: 10 }, legF: { to: [54, 100], bend: 1, foot: 170 } },
+        { pelvis: [60, 57], torso: -90, spread: { sh: 8, hip: 5 }, armN: { a: [-4, -2] }, armF: { a: [100, 60] }, legN: { to: [66, 100], bend: -1, foot: 10 }, legF: { to: [54, 100], bend: 1, foot: 170 } }
+      ]
+    },
+    "rosca-cabo": {
+      focus: ["arms"],
+      cable: { from: [92, 94] },
+      poses: [
+        { pelvis: [50, 57], torso: -90, armN: { a: [88, 84] }, armF: { a: [92, 86] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } },
+        { pelvis: [50, 57], torso: -90, armN: { a: [88, -70] }, armF: { a: [92, -66] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } }
+      ]
+    },
+    "rosca-martelo-corda": {
+      focus: ["arms"],
+      cable: { from: [92, 94] },
+      grip: "rope",
+      poses: [
+        { pelvis: [50, 57], torso: -90, armN: { a: [88, 84] }, armF: { a: [92, 86] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } },
+        { pelvis: [50, 57], torso: -90, armN: { a: [88, -66] }, armF: { a: [92, -62] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } }
+      ]
+    },
+    "triceps-corda": {
+      focus: ["arms"],
+      cable: { from: [84, 6] },
+      grip: "rope",
+      poses: [
+        { pelvis: [48, 57], torso: -84, armN: { a: [96, -40] }, armF: { a: [98, -36] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } },
+        { pelvis: [48, 57], torso: -84, armN: { a: [96, 86] }, armF: { a: [98, 88] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } }
+      ]
+    },
     "chest-press-maquina": {
       focus: ["torso", "arms"],
       props: [{ type: "seat", x: 26, w: 24, y: 72 }, { type: "backline", from: [32, 73], to: [32, 26] }],
@@ -339,8 +383,13 @@
     // Polia na frente: cabo da roldana até a mão.
     if (spec.cable) {
       const hand = points.segments.N.hand, c = spec.cable.from;
-      handle += `<g class="fig-prop"><line x1="${c[0] + 4}" y1="${c[1] - 10}" x2="${c[0] + 4}" y2="100"/><circle cx="${c[0]}" cy="${c[1]}" r="3.5" class="fig-plate"/>`
+      handle += `<g class="fig-prop"><line x1="${c[0] + 4}" y1="${Math.min(c[1] - 10, 0)}" x2="${c[0] + 4}" y2="100"/><circle cx="${c[0]}" cy="${c[1]}" r="3.5" class="fig-plate"/>`
         + line(c, hand, "") + "</g>";
+    }
+    // Corda: duas pontas saindo da mão.
+    if (spec.grip === "rope") {
+      const hand = points.segments.N.hand;
+      handle += `<g class="fig-prop">${line(hand, [hand[0] - 2.5, hand[1] + 5], "")}${line(hand, [hand[0] + 2.5, hand[1] + 5], "")}</g>`;
     }
     return lever + handle + figureSvg(points, spec.focus);
   }
