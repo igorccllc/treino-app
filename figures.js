@@ -143,6 +143,15 @@
         { pelvis: [40, 70], torso: -100, armN: { to: [49, 39], bend: -1 }, armF: { to: [48, 40], bend: -1 }, legN: { to: [66, 99], bend: 1, foot: 0 }, legF: { to: [64, 99], bend: 1, foot: 0 } }
       ]
     },
+    "chest-press-maquina": {
+      focus: ["torso", "arms"],
+      props: [{ type: "seat", x: 26, w: 24, y: 72 }, { type: "backline", from: [32, 73], to: [32, 26] }],
+      lever: { pivot: [16, 52] },
+      poses: [
+        { pelvis: [38, 70], torso: -90, head: 0, armN: { to: [52, 47], bend: -1 }, armF: { to: [51, 48], bend: -1 }, legN: { to: [64, 99], bend: 1, foot: 0 }, legF: { to: [62, 99], bend: 1, foot: 0 } },
+        { pelvis: [38, 70], torso: -90, head: 0, armN: { to: [66, 45], bend: -1 }, armF: { to: [65, 46], bend: -1 }, legN: { to: [64, 99], bend: 1, foot: 0 }, legF: { to: [62, 99], bend: 1, foot: 0 } }
+      ]
+    },
     "supino-inclinado-maquina": {
       focus: ["torso", "arms"],
       props: [{ type: "seat", x: 30, w: 22, y: 72 }, { type: "backline", from: [35, 73], to: [19, 30] }],
