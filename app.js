@@ -188,9 +188,41 @@ function getSelectedExerciseIds(workout) {
   });
 }
 
+/* Na ordem escolhida pelo usuário (a ordem do array salvo). */
 function getSelectedExercises(workout) {
-  const selected = new Set(getSelectedExerciseIds(workout));
-  return exerciseCatalogForWorkout(workout).filter(exercise => selected.has(exercise.id));
+  const byId = new Map(exerciseCatalogForWorkout(workout).map(exercise => [exercise.id, exercise]));
+  return getSelectedExerciseIds(workout).map(id => byId.get(id)).filter(Boolean);
+}
+
+function saveSelection(workout, ids) {
+  exerciseSelections[workout.id] = ids;
+  localStorage.setItem(selectionKey, JSON.stringify(exerciseSelections));
+}
+
+/* Modo "Mudar ordem": a lista vira só nomes com setas para subir e descer. */
+let reordering = false;
+function moveExercise(id, step) {
+  const workout = trainingPlans.find(item => item.id === activeWorkout) || trainingPlans[0];
+  const ids = getSelectedExerciseIds(workout);
+  const from = ids.indexOf(id);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= ids.length) return;
+  [ids[from], ids[to]] = [ids[to], ids[from]];
+  saveSelection(workout, ids);
+  renderWorkout();
+  const button = listEl.querySelector(`[data-move="${id}"][data-step="${step}"]`);
+  if (button && !button.disabled) button.focus();
+  else listEl.querySelector(`[data-move="${id}"]:not(:disabled)`)?.focus();
+}
+
+function reorderHtml(selectedExercises) {
+  return `<div class="order-bar reordering"><p>Use as setas para mudar a ordem.</p><button class="order-toggle done" type="button" data-reorder>Pronto</button></div>`
+    + `<ol class="order-list">${selectedExercises.map((exercise, index) => `<li class="order-item">
+      <span class="exercise-number">${String(index + 1).padStart(2, "0")}</span>
+      <span class="order-name"><strong>${exercise.name}</strong><small>${exercise.groupLabel}</small></span>
+      <button class="order-move" type="button" data-move="${exercise.id}" data-step="-1" ${index === 0 ? "disabled" : ""} aria-label="Subir ${exercise.name}">↑</button>
+      <button class="order-move" type="button" data-move="${exercise.id}" data-step="1" ${index === selectedExercises.length - 1 ? "disabled" : ""} aria-label="Descer ${exercise.name}">↓</button>
+    </li>`).join("")}</ol>`;
 }
 
 function renderWorkout() {
@@ -208,7 +240,14 @@ function renderWorkout() {
     updateProgress();
     return;
   }
-  listEl.innerHTML = suggestionsHtml(workout, selectedExercises.map(exercise => exercise.id)) + selectedExercises.map((exercise, exerciseIndex) => {
+  if (selectedExercises.length < 2) reordering = false;
+  if (reordering) {
+    listEl.innerHTML = reorderHtml(selectedExercises);
+    updateProgress();
+    return;
+  }
+  const orderBar = selectedExercises.length > 1 ? `<div class="order-bar"><button class="order-toggle" type="button" data-reorder><span aria-hidden="true">⇅</span> Mudar ordem</button></div>` : "";
+  listEl.innerHTML = orderBar + suggestionsHtml(workout, selectedExercises.map(exercise => exercise.id)) + selectedExercises.map((exercise, exerciseIndex) => {
     const currentSets = setTotal(exercise);
     const rows = Array.from({ length: currentSets }, (_, index) => {
       const set = getSet(exercise.id, index);
@@ -486,6 +525,7 @@ tabsEl.addEventListener("click", event => {
   const tab = event.target.closest("[data-workout]");
   if (!tab) return;
   activeWorkout = tab.dataset.workout;
+  reordering = false;
   localStorage.setItem(activeWorkoutKey, activeWorkout);
   renderTabs();
   renderWorkout();
@@ -499,6 +539,18 @@ listEl.addEventListener("click", event => {
   }
   if (event.target.closest("[data-open-picker]")) {
     openExercisePicker();
+    return;
+  }
+  if (event.target.closest("[data-reorder]")) {
+    reordering = !reordering;
+    renderWorkout();
+    listEl.querySelector("[data-reorder]")?.focus();
+    if (!reordering) showToast("Ordem salva");
+    return;
+  }
+  const move = event.target.closest("[data-move]");
+  if (move) {
+    moveExercise(move.dataset.move, Number(move.dataset.step));
     return;
   }
   const card = event.target.closest(".exercise-card");
@@ -694,6 +746,7 @@ document.querySelector('#exerciseSearch').addEventListener('input', event => {
   document.querySelector('#pickerEmpty').hidden = visible > 0;
 });
 document.querySelector('#continueWorkout').addEventListener('click', () => {
+  if (reordering) { reordering = false; renderWorkout(); }
   const pending = listEl.querySelector('.check-set:not(.done)');
   if (!pending) { openExercisePicker(); return; }
   const card = pending.closest('.exercise-card');
@@ -719,8 +772,11 @@ document.querySelector("#pickerClear").addEventListener("click", () => {
   updatePickerCount();
 });
 document.querySelector("#saveExerciseSelection").addEventListener("click", () => {
-  exerciseSelections[activeWorkout] = [...document.querySelectorAll('#exercisePickerList input[type="checkbox"]:checked')].map(input => input.value);
-  localStorage.setItem(selectionKey, JSON.stringify(exerciseSelections));
+  // Mantém a ordem que o usuário já tinha; os novos entram no fim.
+  const workout = trainingPlans.find(item => item.id === activeWorkout) || trainingPlans[0];
+  const checked = [...document.querySelectorAll('#exercisePickerList input[type="checkbox"]:checked')].map(input => input.value);
+  const previous = getSelectedExerciseIds(workout).filter(id => checked.includes(id));
+  saveSelection(workout, [...previous, ...checked.filter(id => !previous.includes(id))]);
   document.querySelector("#exercisePickerDialog").close();
   renderWorkout();
   showToast("Seleção de exercícios salva");
