@@ -80,7 +80,8 @@ self.REP_WORKOUT_PLAN = [
     { id: "rosca-alternada", name: "Rosca alternada", detail: "Bíceps", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, visualId: "rosca-direta", tips: ["Mantenha os cotovelos junto ao tronco.", "Suba um halter de cada vez girando a palma para cima.", "Desça controlando antes de alternar o braço."] },
     { id: "rosca-cabo", name: "Rosca bíceps no cabo", detail: "Bíceps • Tensão contínua", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, noVisual: true, tips: ["Use a polia baixa e mantenha os cotovelos fixos.", "Flexione até aproximar as mãos dos ombros.", "Retorne sem deixar as placas encostarem."] },
     { id: "rosca-bayesian", name: "Rosca Bayesian", detail: "Bíceps (cabeça longa)", target: "biceps", targetLabel: "bíceps", sets: 4, optional: true, noVisual: true, tips: ["De costas para a polia baixa, deixe o braço levemente atrás do tronco.", "Flexione o cotovelo sem trazer o ombro para frente.", "Desça até alongar bem o bíceps."] },
-    { id: "rosca-martelo-corda", name: "Rosca martelo com corda na polia baixa", detail: "Bíceps • Braquial", target: "biceps", targetLabel: "bíceps e braquial", sets: 3, optional: true, noVisual: true, tips: ["Segure a corda com as palmas voltadas entre si.", "Suba mantendo os cotovelos colados ao corpo.", "Desça controlando sem deixar as placas encostarem."] }
+    { id: "rosca-martelo-corda", name: "Rosca martelo com corda na polia baixa", detail: "Bíceps • Braquial", target: "biceps", targetLabel: "bíceps e braquial", sets: 3, optional: true, noVisual: true, tips: ["Segure a corda com as palmas voltadas entre si.", "Suba mantendo os cotovelos colados ao corpo.", "Desça controlando sem deixar as placas encostarem."] },
+    { id: "rosca-unilateral-halter", name: "Rosca unilateral com halter", detail: "Bíceps", target: "biceps", targetLabel: "bíceps", sets: 3, optional: true, noVisual: true, tips: ["Em pé, segure um halter com a palma para a frente e o outro braço relaxado.", "Suba o halter dobrando só o cotovelo, sem afastá-lo do corpo nem balançar o tronco.", "Desça devagar até esticar o braço. Faça todas as repetições e troque de lado."] }
   ]},
   { id: "triceps", label: "Tríceps", icon: "⌁", code: "Treino F", exercises: [
     { id: "triceps-polia", name: "Tríceps na polia", detail: "Tríceps", target: "triceps", targetLabel: "tríceps", sets: 3, tips: ["Trave os cotovelos junto ao corpo.", "Estenda os braços até o final.", "Volte sem deixar os ombros avançarem."] },
@@ -152,7 +153,7 @@ self.REP_PATTERNS = [
   { label: "desenvolvimento", ids: ["desenvolvimento", "arnold-press", "desenvolvimento-maquina", "flexao-pike"] },
   { label: "elevação lateral", ids: ["elevacao-lateral", "elevacao-lateral-polia"] },
   { label: "deltoide posterior", ids: ["facepull", "voador-inverso"] },
-  { label: "rosca em pé", ids: ["rosca-direta", "rosca-alternada", "rosca-cabo"] },
+  { label: "rosca em pé", ids: ["rosca-direta", "rosca-alternada", "rosca-cabo", "rosca-unilateral-halter"] },
   { label: "rosca com braço apoiado", ids: ["rosca-scott", "rosca-concentrada"] },
   { label: "rosca com braço para trás", ids: ["rosca-inclinada", "rosca-bayesian"] },
   { label: "rosca martelo", ids: ["rosca-martelo", "rosca-martelo-corda"] },
