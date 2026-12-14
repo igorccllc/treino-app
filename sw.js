@@ -4,7 +4,7 @@
  */
 importScripts("./exercises.js");
 
-const CACHE = "rep-treino-v29";
+const CACHE = "rep-treino-v30";
 
 /* O shell precisa estar no cache para o app abrir offline. */
 const SHELL = [

@@ -169,6 +169,14 @@
         { pelvis: [50, 57], torso: -90, armN: { a: [88, -70] }, armF: { a: [92, -66] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } }
       ]
     },
+    "rosca-unilateral-halter": {
+      focus: ["arms"],
+      grip: "dumbbell",
+      poses: [
+        { pelvis: [50, 57], torso: -90, armN: { a: [88, 84] }, armF: { a: [94, 90] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } },
+        { pelvis: [50, 57], torso: -90, armN: { a: [88, -70] }, armF: { a: [94, 90] }, legN: { to: [52, 100], bend: 1, foot: 0 }, legF: { to: [48, 100], bend: 1, foot: 0 } }
+      ]
+    },
     "rosca-martelo-corda": {
       focus: ["arms"],
       cable: { from: [92, 94] },
@@ -385,6 +393,12 @@
       const hand = points.segments.N.hand, c = spec.cable.from;
       handle += `<g class="fig-prop"><line x1="${c[0] + 4}" y1="${Math.min(c[1] - 10, 0)}" x2="${c[0] + 4}" y2="100"/><circle cx="${c[0]}" cy="${c[1]}" r="3.5" class="fig-plate"/>`
         + line(c, hand, "") + "</g>";
+    }
+    // Halter na mão "N".
+    if (spec.grip === "dumbbell") {
+      const hand = points.segments.N.hand;
+      handle += `<g class="fig-prop"><line x1="${fmt(hand[0] - 4)}" y1="${fmt(hand[1])}" x2="${fmt(hand[0] + 4)}" y2="${fmt(hand[1])}" style="stroke-width:3"/>`
+        + `<circle cx="${fmt(hand[0] - 4.5)}" cy="${fmt(hand[1])}" r="2.6" class="fig-plate"/><circle cx="${fmt(hand[0] + 4.5)}" cy="${fmt(hand[1])}" r="2.6" class="fig-plate"/></g>`;
     }
     // Corda: duas pontas saindo da mão.
     if (spec.grip === "rope") {
