@@ -123,6 +123,38 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
 }
 
+const dayFormatter = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" });
+const volumeFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+
+function formatSet(set) {
+  const weight = String(set.weight).trim();
+  const reps = String(set.reps).trim();
+  if (weight && reps) return `${weight} kg × ${reps}`;
+  if (weight) return `${weight} kg`;
+  if (reps) return `${reps} reps`;
+  return "concluída";
+}
+
+/*
+ * Peso e repetições da última vez que o exercício foi feito (antes de hoje).
+ * O peso volta preenchido na ficha; as repetições aparecem em cinza.
+ */
+function lastValues(exerciseId) {
+  const found = RepDB.lastPerformance(exerciseId, todayKey);
+  const sets = found ? found.sets : [];
+  const pick = (index, field) => {
+    if (sets[index] && String(sets[index][field]).trim()) return String(sets[index][field]).trim();
+    for (let i = Math.min(index, sets.length) - 1; i >= 0; i--) if (String(sets[i][field]).trim()) return String(sets[i][field]).trim();
+    return "";
+  };
+  const day = found ? dayFormatter.format(new Date(`${found.date}T12:00:00`)).replaceAll(".", "") : "";
+  return {
+    weight: index => pick(index, "weight"),
+    reps: index => pick(index, "reps"),
+    summary: found ? `${day}: ${sets.map(formatSet).join(" · ")}` : ""
+  };
+}
+
 function getSet(exerciseId, index) {
   return state[exerciseId]?.[index] || RepDB.emptySet();
 }
@@ -249,12 +281,15 @@ function renderWorkout() {
   const orderBar = selectedExercises.length > 1 ? `<div class="order-bar"><button class="order-toggle" type="button" data-reorder><span aria-hidden="true">⇅</span> Mudar ordem</button></div>` : "";
   listEl.innerHTML = orderBar + suggestionsHtml(workout, selectedExercises.map(exercise => exercise.id)) + selectedExercises.map((exercise, exerciseIndex) => {
     const currentSets = setTotal(exercise);
+    const last = lastValues(exercise.id);
     const rows = Array.from({ length: currentSets }, (_, index) => {
       const set = getSet(exercise.id, index);
+      const carried = set.weight === "" ? last.weight(index) : "";
+      const repsHint = last.reps(index);
       return `<div class="set-row" data-set="${index}">
         <span class="set-index">${index + 1}</span>
-        <label class="input-wrap"><input inputmode="decimal" type="text" autocomplete="off" value="${escapeHtml(set.weight)}" aria-label="Peso da série ${index + 1}" data-field="weight"><span>kg</span></label>
-        <label class="input-wrap"><input inputmode="numeric" type="number" min="0" step="1" value="${escapeHtml(set.reps)}" aria-label="Repetições da série ${index + 1}" data-field="reps"><span>reps</span></label>
+        <label class="input-wrap"><input inputmode="decimal" type="text" autocomplete="off" value="${escapeHtml(set.weight || carried)}"${carried ? ' data-carried="1"' : ""} aria-label="Peso da série ${index + 1}" data-field="weight"><span>kg</span></label>
+        <label class="input-wrap"><input inputmode="numeric" type="number" min="0" step="1" value="${escapeHtml(set.reps)}"${repsHint ? ` placeholder="${escapeHtml(repsHint)}"` : ""} aria-label="Repetições da série ${index + 1}" data-field="reps"><span>reps</span></label>
         <button class="check-set ${set.done ? "done" : ""}" type="button" aria-label="${set.done ? "Desmarcar" : "Concluir"} série ${index + 1}" aria-pressed="${set.done}"></button>
       </div>`;
     }).join("");
@@ -273,6 +308,7 @@ function renderWorkout() {
       </div>
       <div class="exercise-progress" aria-label="Progresso do exercício"></div>
       <div class="exercise-body" id="sets-${exercise.id}">
+        ${last.summary ? `<p class="last-time">Última vez · ${escapeHtml(last.summary)}</p>` : ""}
         <div class="table-head"><span>SÉRIE</span><span>PESO</span><span>REPS</span><span>OK</span></div>
         <div class="set-list">${rows}</div>
         <label class="exercise-note">Observações<textarea rows="2" maxlength="500" data-note placeholder="Ex.: banco na altura 4, pegada aberta">${escapeHtml(exerciseNotes[exercise.id] || "")}</textarea></label>
@@ -570,7 +606,15 @@ listEl.addEventListener("click", event => {
     const index = Number(row.dataset.set);
     state[card.dataset.exercise] ||= [];
     state[card.dataset.exercise][index] ||= RepDB.emptySet();
-    state[card.dataset.exercise][index].done = !state[card.dataset.exercise][index].done;
+    const current = state[card.dataset.exercise][index];
+    if (!current.done) {
+      // Concluir com o peso que veio da última vez grava esse peso (e as reps sugeridas, se ficaram vazias).
+      const weightInput = row.querySelector('[data-field="weight"]');
+      const repsInput = row.querySelector('[data-field="reps"]');
+      if (current.weight === "" && weightInput.value) { current.weight = weightInput.value; delete weightInput.dataset.carried; }
+      if (current.reps === "" && !repsInput.value && repsInput.placeholder) { current.reps = repsInput.placeholder; repsInput.value = repsInput.placeholder; }
+    }
+    current.done = !current.done;
     event.target.classList.toggle("done", state[card.dataset.exercise][index].done);
     event.target.setAttribute("aria-pressed", state[card.dataset.exercise][index].done);
     event.target.setAttribute('aria-label', `${state[card.dataset.exercise][index].done ? 'Desmarcar' : 'Concluir'} série ${index + 1}`);
@@ -636,6 +680,7 @@ listEl.addEventListener("input", event => {
     const cleaned = cleanWeight(input.value);
     if (cleaned !== input.value) input.value = cleaned;
   }
+  delete input.dataset.carried;
   state[card.dataset.exercise][index][input.dataset.field] = input.value;
   saveState();
 });
@@ -682,18 +727,6 @@ document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEve
 document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => {
   if (event.target === dialog) dialog.close();
 }));
-
-const dayFormatter = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" });
-const volumeFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
-
-function formatSet(set) {
-  const weight = String(set.weight).trim();
-  const reps = String(set.reps).trim();
-  if (weight && reps) return `${weight} kg × ${reps}`;
-  if (weight) return `${weight} kg`;
-  if (reps) return `${reps} reps`;
-  return "concluída";
-}
 
 function renderHistoryItem(item) {
   const label = dayFormatter.format(new Date(`${item.date}T12:00:00`)).replaceAll(".", "");

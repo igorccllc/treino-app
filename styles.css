@@ -394,3 +394,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .order-move { width: 44px; height: 44px; border: 1px solid #3b454e; border-radius: 12px; background: #1b2228; color: var(--accent); font-size: 1.1rem; font-weight: 900; cursor: pointer; }
 .order-move:disabled { opacity: .3; cursor: default; }
 .order-move:focus-visible, .order-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Última vez que o exercício foi feito */
+.last-time { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #1b2228; color: var(--muted); font-size: .76rem; line-height: 1.4; }
